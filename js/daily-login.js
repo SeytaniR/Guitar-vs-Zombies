@@ -149,10 +149,10 @@
             this.syncCalendar();
             this.bindUI();
             this.updateBadge();
-            if (!this.sessionPrompted && this.canClaimToday() && typeof window !== 'undefined' && (!window.game || window.game.currentScreen === 'main-menu')) {
+            if (!this.sessionPrompted && this.canClaimToday() && typeof window !== 'undefined' && (!window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu')) {
                 this.sessionPrompted = true;
                 setTimeout(() => {
-                    if (this.canClaimToday() && (!window.game || window.game.currentScreen === 'main-menu')) {
+                    if (this.canClaimToday() && (!window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu')) {
                         this.openModal();
                     }
                 }, 550);
@@ -232,13 +232,28 @@
                     const st = state.days[idx] || 'locked';
                     const isDay7 = idx === 6;
                     const dayText = this.tr('dailyDayLabel', `DIA ${idx + 1}`, { day: idx + 1 });
-                    return `<div class="daily-day-card status-${st} ${isDay7 ? 'day-jackpot' : ''}" data-day="${idx + 1}">
+                    if (isDay7) {
+                        return `<div class="daily-day-card status-${st} day-jackpot" data-day="7">
+                            <img class="daily-day-art" src="${this.artPaths[idx]}" alt="Day 7" loading="lazy">
+                            <div class="daily-jackpot-meta">
+                                <span class="daily-day-num">${dayText} • JACKPOT</span>
+                                <strong class="daily-day-gold">+${gold.toLocaleString('pt-BR')} 🪙</strong>
+                            </div>
+                            <span class="daily-day-status">${statusLabels[st] || statusLabels.locked}</span>
+                        </div>`;
+                    }
+                    return `<div class="daily-day-card status-${st}" data-day="${idx + 1}">
                         <span class="daily-day-num">${dayText}</span>
                         <img class="daily-day-art" src="${this.artPaths[idx]}" alt="Day ${idx + 1}" loading="lazy">
                         <strong class="daily-day-gold">+${gold.toLocaleString('pt-BR')} 🪙</strong>
                         <span class="daily-day-status">${statusLabels[st] || statusLabels.locked}</span>
                     </div>`;
                 }).join('');
+                if (typeof grid.querySelectorAll === 'function') {
+                    grid.querySelectorAll('.daily-day-card.status-available').forEach(el => {
+                        el.onclick = () => this.claimToday();
+                    });
+                }
             }
             if (claimBtn) {
                 const canClaim = state.days[dayIndex] === 'available';

@@ -57,11 +57,22 @@
             </div>
 
             <div class="menu-online-row">
-                <span class="online-pill"><span class="online-dot"></span><span data-i18n="onlineStatusTag">ONLINE</span></span>
-                <input type="text" id="menu-player-nick-input" maxlength="16" autocomplete="off" data-i18n-placeholder="nickPlaceholder" placeholder="Seu Nick de Rockstar...">
-                <button id="menu-player-nick-save-btn" type="button" data-i18n="nickSaveBtn">SALVAR</button>
-                <span id="menu-online-rank" class="online-rank-pill">🥉 0</span>
-                <button id="menu-btn-daily-login" type="button" class="btn-daily-login"><span data-i18n="dailyEventBtn">🎁 BÔNUS 7 DIAS</span><span id="daily-login-badge" class="daily-login-badge" style="display:none;">!</span></button>
+                <div class="player-tag-card">
+                    <div class="player-avatar-wrap">
+                        <img id="menu-online-avatar" src="assets/covers/default_cover.jpg" alt="Avatar" class="player-avatar-img">
+                        <span class="online-dot" title="Online"></span>
+                    </div>
+                    <div class="player-nick-wrap">
+                        <input type="text" id="menu-player-nick-input" maxlength="16" autocomplete="off" data-i18n-placeholder="nickPlaceholder" placeholder="Seu Nick de Rockstar...">
+                        <button id="menu-player-nick-save-btn" type="button" class="player-nick-save-btn" title="Salvar">✓</button>
+                    </div>
+                    <span id="menu-online-rank" class="online-rank-pill">🥉 0</span>
+                </div>
+                <button id="menu-btn-daily-login" type="button" class="btn-daily-login">
+                    <img src="assets/events/daily_gold_jackpot.jpg" alt="7 Dias" class="daily-btn-thumb">
+                    <span class="daily-btn-text" data-i18n="dailyEventBtn">7 DIAS</span>
+                    <span id="daily-login-badge" class="daily-login-badge" style="display:none;">!</span>
+                </button>
             </div>
 
             <div class="menu-hero-showcase">
@@ -1309,6 +1320,7 @@
             <div id="daily-coin-vfx-layer"></div>
             <div class="daily-banner-hero">
                 <img src="assets/events/daily_banner.jpg" alt="Daily Tour Banner">
+                <button id="daily-login-close-btn" type="button" class="daily-modal-close" aria-label="Fechar" title="Fechar" data-i18n-title="btnClose">✕</button>
                 <div class="daily-banner-overlay">
                     <h2 class="daily-banner-title" data-i18n="dailyModalTitle">🔥 TURNÊ DIÁRIA — BÔNUS DE 7 DIAS</h2>
                     <p class="daily-banner-rule" data-i18n="dailyModalRule">Entre todo dia para resgatar até 10.000 Ouro! Se pular um dia, a recompensa daquele dia é perdida.</p>
@@ -1317,7 +1329,6 @@
             <div id="daily-login-grid" class="daily-login-grid"></div>
             <div class="daily-modal-actions">
                 <button id="daily-login-claim-btn" type="button" class="btn-daily-claim" data-i18n="dailyClaimBtn">🪙 RESGATAR RECOMPENSA</button>
-                <button id="daily-login-close-btn" type="button" class="btn-secondary" data-i18n="dailyCloseBtn">VOLTAR AO PALCO</button>
             </div>
         </div>
     </div>

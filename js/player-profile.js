@@ -64,6 +64,10 @@
             const saveBtn = document.getElementById('menu-player-nick-save-btn');
             const submit = () => {
                 if (!input) return;
+                if (!input.value.trim() && document.activeElement !== input) {
+                    input.focus();
+                    return;
+                }
                 const res = this.setNickname(input.value);
                 if (res.ok) {
                     if (window.soundEngine && typeof window.soundEngine.playPowerChord === 'function') {
@@ -90,13 +94,19 @@
             if (typeof document === 'undefined') return;
             const input = document.getElementById('menu-player-nick-input');
             const rankEl = document.getElementById('menu-online-rank');
+            const avatarEl = document.getElementById('menu-online-avatar');
             const tagEl = document.getElementById('menu-online-display');
             const nick = this.getNickname();
             if (input && document.activeElement !== input) {
                 input.value = this.hasCustomNickname() ? this.nickname : '';
-                input.placeholder = this.tr('nickPlaceholder', 'Seu Nick de Rockstar...');
+                input.placeholder = this.hasCustomNickname() ? nick : DEFAULT_NICK;
             }
             if (tagEl) tagEl.textContent = nick;
+            if (avatarEl && window.guitaristPool) {
+                const hero = (typeof window.guitaristPool.getSelectedGuitarist === 'function' ? window.guitaristPool.getSelectedGuitarist() : null)
+                    || (typeof window.guitaristPool.getActiveGuitarist === 'function' ? window.guitaristPool.getActiveGuitarist() : null);
+                if (hero && (hero.icon || hero.avatar)) avatarEl.src = hero.icon || hero.avatar;
+            }
             if (rankEl && window.pvpSystem && typeof window.pvpSystem.getRank === 'function') {
                 const r = window.pvpSystem.getRank();
                 rankEl.textContent = `${r.badge} ${window.pvpSystem.playerTrophies || 0}`;

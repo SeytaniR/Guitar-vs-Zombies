@@ -963,6 +963,7 @@ class Game {
         if (highscoreVal) highscoreVal.innerText = parseInt(localStorage.getItem('gvs_highscore') || '0').toLocaleString();
         if (killsVal) killsVal.innerText = parseInt(localStorage.getItem('gvs_total_kills') || '0').toLocaleString();
         if (window.metaMissionSystem) window.metaMissionSystem.updateBadgeCounter();
+        if (window.playerProfile) window.playerProfile.syncUI();
     }
 
     updateMenuCurrencies() { this.updateMenuHUD(); }

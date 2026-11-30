@@ -706,7 +706,10 @@ class SoundEngine {
         ];
         for (let i = 0; i < map.length; i++) {
             const sl = document.getElementById(map[i][0]), lb = document.getElementById(map[i][1]);
-            if (sl) sl.value = String(map[i][2]);
+            if (sl) {
+                sl.value = String(map[i][2]);
+                if (sl.style && typeof sl.style.setProperty === 'function') sl.style.setProperty('--pct', `${map[i][2]}%`);
+            }
             if (lb) lb.innerText = `${map[i][2]}%`;
         }
     }
@@ -724,6 +727,7 @@ class SoundEngine {
             el._volBound = true;
             el.addEventListener('input', (e) => {
                 const v = this.setVolume(key, e.target.value);
+                if (v !== null && el.style && typeof el.style.setProperty === 'function') el.style.setProperty('--pct', `${v}%`);
                 const lb = document.getElementById(valId);
                 if (lb && v !== null) lb.innerText = `${v}%`;
             });
