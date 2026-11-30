@@ -80,6 +80,7 @@ class Game {
             this.rhythm.resize();
             setTimeout(() => { this.combat.resize(); this.rhythm.resize(); }, 50);
         }
+        if (window.soundEngine && typeof window.soundEngine.onScreenChange === 'function') window.soundEngine.onScreenChange(screenName);
     }
 
     // ==========================================
@@ -790,6 +791,7 @@ class Game {
         const modal = document.getElementById('battle-gear-modal');
         if (!modal) return;
         this.refreshGearModalText();
+        if (window.soundEngine && typeof window.soundEngine.syncVolumeSlidersUI === 'function') window.soundEngine.syncVolumeSlidersUI();
         if (!isFromMainMenu) this.pauseBattle();
         modal.classList.add('open');
     }
@@ -978,4 +980,5 @@ window.addEventListener('load', () => {
     if (window.talentSystem) window.talentSystem.syncWithCombat();
     if (window.playerProfile) window.playerProfile.init();
     if (window.dailyLogin) window.dailyLogin.init();
+    if (window.soundEngine && typeof window.soundEngine.initAudioSettingsUI === 'function') { window.soundEngine.initAudioSettingsUI(); window.soundEngine.onScreenChange('menu'); }
 });

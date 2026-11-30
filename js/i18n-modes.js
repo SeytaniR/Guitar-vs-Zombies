@@ -162,6 +162,7 @@
         "dailyStatusLocked": "EM BREVE", "dailyClaimBtn": "🪙 RESGATAR DIA {day} (+{gold})",
         "dailyClaimedBtn": "✓ RECOMPENSA DE HOJE RESGATADA", "dailyClaimedToast": "🪙 +{gold} Ouro resgatado (Dia {day})!",
         "dailyCloseBtn": "VOLTAR AO PALCO",
+        "gearVolSfxLabel": "🔊 Efeitos Sonoros", "gearVolBattleLabel": "🎸 Música em Batalha", "gearVolMenuLabel": "🎵 Música nos Menus",
         },
         en: {
         "zombie_short_punk_walker": "COMMON", "zombie_full_punk_walker": "Normal / Punk",
@@ -312,6 +313,7 @@
         "dailyStatusLocked": "LOCKED", "dailyClaimBtn": "🪙 CLAIM DAY {day} (+{gold})",
         "dailyClaimedBtn": "✓ TODAY'S REWARD CLAIMED", "dailyClaimedToast": "🪙 +{gold} Gold claimed (Day {day})!",
         "dailyCloseBtn": "BACK TO STAGE",
+        "gearVolSfxLabel": "🔊 Sound Effects", "gearVolBattleLabel": "🎸 Battle Music", "gearVolMenuLabel": "🎵 Menu Music",
         },
         es: {
         "zombie_short_punk_walker": "COMÚN", "zombie_full_punk_walker": "Normal / Punk",
@@ -469,6 +471,7 @@
         "dailyStatusLocked": "PRÓXIMO", "dailyClaimBtn": "🪙 RECLAMAR DÍA {day} (+{gold})",
         "dailyClaimedBtn": "✓ RECOMPENSA DE HOY RECLAMADA", "dailyClaimedToast": "🪙 +{gold} Oro reclamado (Día {day})!",
         "dailyCloseBtn": "VOLVER AL ESCENARIO",
+        "gearVolSfxLabel": "🔊 Efectos de Sonido", "gearVolBattleLabel": "🎸 Música en Batalla", "gearVolMenuLabel": "🎵 Música en Menús",
         },
         fr: {
         "zombie_short_punk_walker": "COMMUN", "zombie_full_punk_walker": "Normal / Punk",
@@ -625,6 +628,7 @@
         "dailyStatusLocked": "À VENIR", "dailyClaimBtn": "🪙 RÉCLAMER JOUR {day} (+{gold})",
         "dailyClaimedBtn": "✓ RÉCOMPENSE DU JOUR RÉCLAMÉE", "dailyClaimedToast": "🪙 +{gold} Or réclamé (Jour {day}) !",
         "dailyCloseBtn": "RETOUR À LA SCÈNE",
+        "gearVolSfxLabel": "🔊 Effets Sonores", "gearVolBattleLabel": "🎸 Musique de Combat", "gearVolMenuLabel": "🎵 Musique des Menus",
         }
     };
 

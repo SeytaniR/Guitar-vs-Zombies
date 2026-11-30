@@ -608,6 +608,7 @@ class SongEditor {
         this.lastFrameTime = performance.now();
         if (this.currentTime >= this.duration - 0.2) this.currentTime = 0;
         if (this.audio && this.audio.src) {
+            if (window.soundEngine && typeof window.soundEngine.pauseMenuBgm === 'function') window.soundEngine.pauseMenuBgm(true);
             this.audio.playbackRate = this.playbackRate;
             this.audio.currentTime = this.currentTime;
             const p = this.audio.play();

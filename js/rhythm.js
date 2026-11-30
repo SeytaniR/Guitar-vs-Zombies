@@ -874,7 +874,10 @@ class RhythmSystem {
         const hasValidAudio = song.audioData && typeof song.audioData === 'string' && !song.audioData.startsWith('blob:') && (song.audioData.length > 50 || /^(assets\/|https?:\/\/|\/|\.\/)/i.test(song.audioData));
         if (hasValidAudio) {
             try {
+                if (window.soundEngine && typeof window.soundEngine.pauseMenuBgm === 'function') window.soundEngine.pauseMenuBgm(true);
                 this.songAudio = new Audio(song.audioData);
+                this.songAudio.volume = (window.soundEngine && typeof window.soundEngine.getBattleMusicGain === 'function') ? window.soundEngine.getBattleMusicGain() : 0.5;
+                this.songAudio.muted = !!(window.soundEngine && window.soundEngine.muted);
                 this.songAudio.currentTime = 0;
                 this.songAudio.onerror = (e) => {
                     console.warn("RhythmSystem audio error, continuing with precision software clock:", e);
@@ -910,7 +913,13 @@ class RhythmSystem {
     resumeAudio() {
         this.isPaused = false;
         if (this.isCustomSongPlaying && this.songAudio && this.songAudio.paused) {
-            try { this.songAudio.play().catch(e => console.warn("Audio resume", e)); } catch (e) {}
+            try {
+                if (window.soundEngine && typeof window.soundEngine.getBattleMusicGain === 'function') {
+                    this.songAudio.volume = window.soundEngine.getBattleMusicGain();
+                    this.songAudio.muted = !!window.soundEngine.muted;
+                }
+                this.songAudio.play().catch(e => console.warn("Audio resume", e));
+            } catch (e) {}
         }
     }
 

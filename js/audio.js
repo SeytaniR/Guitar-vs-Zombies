@@ -3,6 +3,8 @@ class SoundEngine {
     constructor() {
         this.ctx = null;
         this.muted = false;
+        this.audioSettingsKey = 'gvs_audio_settings_v1';
+        this.volumes = this.loadAudioSettings();
         this.masterGain = null;
         this.distortionCurve = this.makeDistortionCurve(50);
         this.initialized = false;
@@ -12,6 +14,12 @@ class SoundEngine {
         this.crowdLoading = { cheer: null, boo: null };
         this.crowdActive = null;
         this._crowdReqToken = 0;
+        this.menuBgmAudio = null;
+        this.menuBgmTrackIndex = -1;
+        this.menuBgmPausedByContext = false;
+        this.menuBgmNeedsUnlock = false;
+        this.menuBgmUnlockBound = false;
+        this.currentScreen = 'menu';
 
         // Rock power chords (frequencies in Hz: Root, 5th, Octave)
         this.chords = [
@@ -29,10 +37,10 @@ class SoundEngine {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             this.ctx = new AudioContext();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.3, this.ctx.currentTime);
+            this.masterGain.gain.setValueAtTime(this.getSfxGain(), this.ctx.currentTime);
             this.masterGain.connect(this.ctx.destination);
             this.crowdMasterGain = this.ctx.createGain();
-            this.crowdMasterGain.gain.setValueAtTime(this.muted ? 0 : 1.0, this.ctx.currentTime);
+            this.crowdMasterGain.gain.setValueAtTime(this.getCrowdGain(), this.ctx.currentTime);
             this.crowdMasterGain.connect(this.ctx.destination);
             // Persistent stereo/drive guitar bus avoids per-chord WaveShaper/Filter allocations
             if (typeof this.ctx.createWaveShaper === 'function' && typeof this.ctx.createBiquadFilter === 'function') {
@@ -61,11 +69,10 @@ class SoundEngine {
 
     toggleMute() {
         this.muted = !this.muted;
-        if (this.ctx) {
-            if (this.masterGain) this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.3, this.ctx.currentTime);
-            if (this.crowdMasterGain) this.crowdMasterGain.gain.setValueAtTime(this.muted ? 0 : 1.0, this.ctx.currentTime);
+        this.applyVolumes();
+        if (!this.muted && this.currentScreen !== 'battle' && this.volumes.menuMusic > 0) {
+            this.resumeMenuBgm();
         }
-        if (this.crowdActive && this.crowdActive.audioEl) this.crowdActive.audioEl.muted = this.muted;
         return this.muted;
     }
 
@@ -82,7 +89,7 @@ class SoundEngine {
     }
 
     playGuitarChord(chordIndex = 0) {
-        if (!this.ctx || this.muted) return;
+        if (!this.ctx || this.muted || (this.volumes && this.volumes.sfx <= 0)) return;
         const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
         if (this._lastChordMs && (tMs - this._lastChordMs) < 22) return;
         this._lastChordMs = tMs;
@@ -444,7 +451,7 @@ class SoundEngine {
     }
 
     playCrowdSfx(type, opts = {}) {
-        if (this.muted) return { started: false, continued: false, muted: true, type };
+        if (this.muted || (this.volumes && this.volumes.sfx <= 0)) return { started: false, continued: false, muted: true, type };
         const fadeIn = opts.fadeIn != null ? opts.fadeIn : 0.30;
         const fadeOut = opts.fadeOut != null ? opts.fadeOut : 0.75;
         const volume = opts.volume != null ? opts.volume : 0.62;
@@ -511,6 +518,218 @@ class SoundEngine {
 
     playCrowdCheer(opts = {}) { return this.playCrowdSfx('cheer', { fadeIn: 0.35, fadeOut: 0.85, volume: 0.62, ...opts }); }
     playCrowdBoo(opts = {}) { return this.playCrowdSfx('boo', { fadeIn: 0.18, fadeOut: 0.55, volume: 0.65, ...opts }); }
+
+    clampVol(val, fallback = 50) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    loadAudioSettings() {
+        const defaults = { sfx: 50, battleMusic: 50, menuMusic: 50 };
+        try {
+            if (typeof localStorage !== 'undefined') {
+                const raw = localStorage.getItem(this.audioSettingsKey || 'gvs_audio_settings_v1');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    return {
+                        sfx: this.clampVol(p && p.sfx, 50),
+                        battleMusic: this.clampVol(p && p.battleMusic, 50),
+                        menuMusic: this.clampVol(p && p.menuMusic, 50)
+                    };
+                }
+            }
+        } catch (e) {}
+        return defaults;
+    }
+
+    saveAudioSettings() {
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem(this.audioSettingsKey, JSON.stringify(this.volumes));
+            }
+        } catch (e) {}
+    }
+
+    getSfxGain() { return this.muted ? 0 : (this.volumes.sfx / 100) * 0.6; }
+    getCrowdGain() { return this.muted ? 0 : (this.volumes.sfx / 100); }
+    getBattleMusicGain() { return this.muted ? 0 : (this.volumes.battleMusic / 100); }
+    getMenuMusicGain() { return this.muted ? 0 : (this.volumes.menuMusic / 100); }
+
+    setVolume(channel, value) {
+        if (channel !== 'sfx' && channel !== 'battleMusic' && channel !== 'menuMusic') return null;
+        const clamped = this.clampVol(value, 50);
+        this.volumes[channel] = clamped;
+        this.saveAudioSettings();
+        this.applyVolumes();
+        if (channel === 'menuMusic') {
+            if (clamped <= 0 && this.menuBgmAudio) {
+                try { this.menuBgmAudio.pause(); } catch (e) {}
+            } else if (clamped > 0 && !this.muted && !this.menuBgmPausedByContext && this.currentScreen !== 'battle') {
+                this.resumeMenuBgm();
+            }
+        }
+        return clamped;
+    }
+
+    applyVolumes() {
+        if (this.ctx) {
+            if (this.masterGain) this.masterGain.gain.setValueAtTime(this.getSfxGain(), this.ctx.currentTime);
+            if (this.crowdMasterGain) this.crowdMasterGain.gain.setValueAtTime(this.getCrowdGain(), this.ctx.currentTime);
+        }
+        if (this.crowdActive && this.crowdActive.audioEl) {
+            this.crowdActive.audioEl.muted = this.muted || this.volumes.sfx <= 0;
+        }
+        if (typeof window !== 'undefined' && window.game && window.game.rhythm && window.game.rhythm.songAudio) {
+            const sa = window.game.rhythm.songAudio;
+            sa.muted = this.muted;
+            sa.volume = this.getBattleMusicGain();
+        }
+        if (this.menuBgmAudio) {
+            this.menuBgmAudio.muted = this.muted;
+            this.menuBgmAudio.volume = this.getMenuMusicGain();
+            if ((this.muted || this.volumes.menuMusic <= 0) && !this.menuBgmAudio.paused) {
+                try { this.menuBgmAudio.pause(); } catch (e) {}
+            }
+        }
+        this.syncVolumeSlidersUI();
+    }
+
+    getMenuMusicPool() {
+        const pool = [], seen = new Set();
+        const pushList = (list) => {
+            if (!Array.isArray(list)) return;
+            for (let i = 0; i < list.length; i++) {
+                const s = list[i];
+                const src = s && s.audioData;
+                if (typeof src === 'string' && !src.startsWith('blob:') && src.length > 5 && !seen.has(src)) {
+                    seen.add(src);
+                    pool.push(s);
+                }
+            }
+        };
+        if (typeof window !== 'undefined') pushList(window.OFFICIAL_SONGS);
+        else if (typeof globalThis !== 'undefined' && globalThis.OFFICIAL_SONGS) pushList(globalThis.OFFICIAL_SONGS);
+        if (typeof window !== 'undefined' && window.songDB && typeof window.songDB.getAllSongs === 'function') {
+            try { pushList(window.songDB.getAllSongs()); } catch (e) {}
+        }
+        return pool;
+    }
+
+    startMenuBgm(forceNext = false) {
+        if (this.currentScreen === 'battle' || this.menuBgmPausedByContext || this.muted || this.volumes.menuMusic <= 0) {
+            return { playing: false };
+        }
+        if (typeof Audio !== 'function') return { playing: false, reason: 'no_audio_api' };
+        const pool = this.getMenuMusicPool();
+        if (pool.length === 0) return { playing: false, reason: 'empty_pool' };
+
+        let nextIdx = Math.floor(Math.random() * pool.length);
+        if (pool.length > 1 && nextIdx === this.menuBgmTrackIndex) {
+            nextIdx = (nextIdx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+        }
+        this.menuBgmTrackIndex = nextIdx;
+        const track = pool[nextIdx];
+
+        if (this.menuBgmAudio && !forceNext && this.menuBgmAudio._trackSrc === track.audioData && !this.menuBgmAudio.ended) {
+            this.menuBgmAudio.volume = this.getMenuMusicGain();
+            this.menuBgmAudio.muted = this.muted;
+            const p0 = this.menuBgmAudio.play();
+            if (p0 && typeof p0.catch === 'function') p0.catch(() => { this.menuBgmNeedsUnlock = true; this.bindMenuBgmUnlock(); });
+            return { playing: true, track };
+        }
+
+        if (this.menuBgmAudio) { try { this.menuBgmAudio.pause(); } catch (e) {} }
+        try {
+            const audio = new Audio(track.audioData);
+            audio._trackSrc = track.audioData;
+            audio.volume = this.getMenuMusicGain();
+            audio.muted = this.muted;
+            audio.onended = () => { if (this.menuBgmAudio === audio) this.startMenuBgm(true); };
+            audio.onerror = () => { if (this.menuBgmAudio === audio) this.menuBgmAudio = null; };
+            this.menuBgmAudio = audio;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(() => { this.menuBgmNeedsUnlock = true; this.bindMenuBgmUnlock(); });
+            }
+            return { playing: true, track };
+        } catch (e) {
+            return { playing: false };
+        }
+    }
+
+    pauseMenuBgm(byContext = true) {
+        if (byContext) this.menuBgmPausedByContext = true;
+        if (this.menuBgmAudio) { try { this.menuBgmAudio.pause(); } catch (e) {} }
+    }
+
+    resumeMenuBgm() {
+        this.menuBgmPausedByContext = false;
+        if (this.currentScreen === 'battle' || this.muted || this.volumes.menuMusic <= 0) return;
+        if (this.menuBgmAudio && !this.menuBgmAudio.ended) {
+            this.menuBgmAudio.volume = this.getMenuMusicGain();
+            this.menuBgmAudio.muted = this.muted;
+            const p = this.menuBgmAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => { this.menuBgmNeedsUnlock = true; this.bindMenuBgmUnlock(); });
+        } else {
+            this.startMenuBgm();
+        }
+    }
+
+    onScreenChange(screenName) {
+        this.currentScreen = screenName || 'menu';
+        if (this.currentScreen === 'battle') this.pauseMenuBgm(true);
+        else this.resumeMenuBgm();
+    }
+
+    bindMenuBgmUnlock() {
+        if (this.menuBgmUnlockBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+        this.menuBgmUnlockBound = true;
+        const unlock = () => {
+            if (!this.menuBgmNeedsUnlock) return;
+            this.menuBgmNeedsUnlock = false;
+            this.resume();
+            if (this.currentScreen !== 'battle' && !this.menuBgmPausedByContext && this.volumes.menuMusic > 0) {
+                this.resumeMenuBgm();
+            }
+        };
+        document.addEventListener('pointerdown', unlock, { once: true });
+        document.addEventListener('keydown', unlock, { once: true });
+    }
+
+    syncVolumeSlidersUI() {
+        if (typeof document === 'undefined') return;
+        const map = [
+            ['vol-sfx-slider', 'vol-sfx-val', this.volumes.sfx],
+            ['vol-battle-music-slider', 'vol-battle-music-val', this.volumes.battleMusic],
+            ['vol-menu-music-slider', 'vol-menu-music-val', this.volumes.menuMusic]
+        ];
+        for (let i = 0; i < map.length; i++) {
+            const sl = document.getElementById(map[i][0]), lb = document.getElementById(map[i][1]);
+            if (sl) sl.value = String(map[i][2]);
+            if (lb) lb.innerText = `${map[i][2]}%`;
+        }
+    }
+
+    initAudioSettingsUI() {
+        if (typeof document === 'undefined') return;
+        const bindings = [
+            ['vol-sfx-slider', 'sfx', 'vol-sfx-val'],
+            ['vol-battle-music-slider', 'battleMusic', 'vol-battle-music-val'],
+            ['vol-menu-music-slider', 'menuMusic', 'vol-menu-music-val']
+        ];
+        bindings.forEach(([id, key, valId]) => {
+            const el = document.getElementById(id);
+            if (!el || el._volBound) return;
+            el._volBound = true;
+            el.addEventListener('input', (e) => {
+                const v = this.setVolume(key, e.target.value);
+                const lb = document.getElementById(valId);
+                if (lb && v !== null) lb.innerText = `${v}%`;
+            });
+        });
+        this.syncVolumeSlidersUI();
+    }
 }
 
 window.soundEngine = new SoundEngine();

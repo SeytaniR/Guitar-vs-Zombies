@@ -1121,10 +1121,42 @@ const mockDB = new SongDB(); mockDB.getSong = async (id) => mockStore.get(id); m
     });
     const modesPack = require('./js/i18n-modes.js');
     ['pt', 'en', 'es', 'fr'].forEach(lang => {
-        ['rhythmCrowdCheer50', 'nickPlaceholder', 'dailyEventBtn', 'dailyModalTitle', 'dailyStatusMissed', 'dailyClaimBtn'].forEach(k => {
+        ['rhythmCrowdCheer50', 'nickPlaceholder', 'dailyEventBtn', 'dailyModalTitle', 'dailyStatusMissed', 'dailyClaimBtn', 'gearVolSfxLabel', 'gearVolBattleLabel', 'gearVolMenuLabel'].forEach(k => {
             assert(Boolean(modesPack[lang] && modesPack[lang][k]), `i18n-modes has key ${k} in ${lang}`);
         });
     });
+
+    // 40. Testing 3-Channel Volume Mixer (50% Default, 0-100) & Menu Soundtrack Pool
+    console.log('\n40. Testing 3-Channel Volume Mixer & Menu Soundtrack Pool...');
+    mockLocalStorage = {};
+    const sndTest = new SoundEngine();
+    assert(sndTest.volumes.sfx === 50 && sndTest.volumes.battleMusic === 50 && sndTest.volumes.menuMusic === 50, 'Audio mixer defaults all 3 channels to 50%');
+    assert(Math.abs(sndTest.getSfxGain() - 0.3) < 0.001 && Math.abs(sndTest.getBattleMusicGain() - 0.5) < 0.001 && Math.abs(sndTest.getMenuMusicGain() - 0.5) < 0.001, 'Gain scalars map 50% cleanly');
+    assert(sndTest.setVolume('sfx', 140) === 100 && sndTest.setVolume('battleMusic', -12) === 0 && sndTest.setVolume('menuMusic', 80) === 80, 'setVolume clamps values between 0 and 100');
+    const sndReloaded = new SoundEngine();
+    assert(sndReloaded.volumes.sfx === 100 && sndReloaded.volumes.battleMusic === 0 && sndReloaded.volumes.menuMusic === 80, 'Audio volume preferences persist via gvs_audio_settings_v1');
+    sndReloaded.toggleMute();
+    assert(sndReloaded.muted && sndReloaded.volumes.menuMusic === 80 && sndReloaded.getMenuMusicGain() === 0, 'toggleMute mutes output without erasing slider volumes');
+    sndReloaded.toggleMute();
+    const prevAudioCtor = global.Audio;
+    let fakeMenuAudios = [];
+    global.Audio = function FakeAudio(src) {
+        this.src = src; this.volume = 1; this.muted = false; this.paused = true; this.ended = false;
+        this.play = () => { this.paused = false; return Promise.resolve(); };
+        this.pause = () => { this.paused = true; };
+        fakeMenuAudios.push(this);
+    };
+    const poolRes = sndReloaded.getMenuMusicPool();
+    assert(Array.isArray(poolRes) && poolRes.length >= 5, `Menu BGM pool resolves official tracks (${poolRes.length})`);
+    sndReloaded.onScreenChange('menu');
+    assert(sndReloaded.menuBgmAudio && !sndReloaded.menuBgmAudio.paused && Math.abs(sndReloaded.menuBgmAudio.volume - 0.8) < 0.001, 'Entering main menu starts Menu BGM from pool at configured volume');
+    sndReloaded.onScreenChange('battle');
+    assert(sndReloaded.menuBgmAudio.paused && sndReloaded.menuBgmPausedByContext, 'Entering battle pauses Menu BGM automatically');
+    sndReloaded.onScreenChange('map-select');
+    assert(!sndReloaded.menuBgmAudio.paused, 'Leaving battle resumes Menu BGM cleanly');
+    global.Audio = prevAudioCtor;
+    const htmlAudioCheck = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
+    ['vol-sfx-slider', 'vol-battle-music-slider', 'vol-menu-music-slider'].forEach(id => assert(htmlAudioCheck.includes(`id="${id}"`), `index.html contains slider #${id}`));
 
     // 36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions
     console.log('\n36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions...');

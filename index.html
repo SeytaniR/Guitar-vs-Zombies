@@ -971,6 +971,20 @@
                     <span class="gear-option-label" data-i18n="gearSoundLabel">Som do Jogo:</span>
                     <button id="menu-sound-toggle" class="gear-btn-choice menu-tool-btn" data-i18n="gearToggleSound">Alternar Som 🔊</button>
                 </div>
+                <div class="gear-volume-group">
+                    <div class="gear-volume-row">
+                        <div class="gear-volume-head"><span class="gear-option-label" data-i18n="gearVolSfxLabel">🔊 Efeitos Sonoros</span><span id="vol-sfx-val" class="gear-volume-val">50%</span></div>
+                        <input type="range" id="vol-sfx-slider" class="gear-volume-slider" min="0" max="100" value="50">
+                    </div>
+                    <div class="gear-volume-row">
+                        <div class="gear-volume-head"><span class="gear-option-label" data-i18n="gearVolBattleLabel">🎸 Música em Batalha</span><span id="vol-battle-music-val" class="gear-volume-val">50%</span></div>
+                        <input type="range" id="vol-battle-music-slider" class="gear-volume-slider" min="0" max="100" value="50">
+                    </div>
+                    <div class="gear-volume-row">
+                        <div class="gear-volume-head"><span class="gear-option-label" data-i18n="gearVolMenuLabel">🎵 Música nos Menus</span><span id="vol-menu-music-val" class="gear-volume-val">50%</span></div>
+                        <input type="range" id="vol-menu-music-slider" class="gear-volume-slider" min="0" max="100" value="50">
+                    </div>
+                </div>
 
                 <div id="gear-danger-zone-wrap" class="gear-danger-zone">
                     <div class="danger-warning-text" data-i18n="gearDangerWarning">⚠️ Voltar ao Menu Inicial encerrará o combate atual e os dados desta partida serão descartados!</div>
