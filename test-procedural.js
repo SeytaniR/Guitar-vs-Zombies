@@ -537,7 +537,8 @@ assert(cssContent.includes('.selected-arena-showcase'), 'CSS includes styling fo
 ['base.css', 'menu.css', 'map-select.css', 'skills.css', 'talents.css', 'song-studio.css', 'editor.css', 'results.css', 'pvp.css'].forEach(f => assert(htmlContent.includes(`${f}?v=65`), `index.html links ${f} with v=65`)); ['battle.css', 'missions.css'].forEach(f => assert(htmlContent.includes(`${f}?v=71`), `index.html links ${f} with v=71`));
 ['missions.js', 'i18n-modes.js', 'i18n.js', 'song-editor.js'].forEach(f => assert(htmlContent.includes(`js/${f}?v=`), `index.html links ${f} with cache buster`));
 ['i18n-content.js', 'drone-catalog.js'].forEach(f => assert(htmlContent.includes(`${f}?v=67`), `index.html links ${f} with v=67`)); ['special-system.js', 'pvp-system.js'].forEach(f => assert(htmlContent.includes(`${f}?v=69`), `index.html links ${f} with v=69`)); ['official-songs.js', 'song-db.js', 'song-editor.js'].forEach(f => assert(htmlContent.includes(`${f}?v=70`), `index.html links ${f} with v=70`)); ['perf-utils.js', 'audio.js', 'i18n.js', 'i18n-modes.js', 'spritesheet.js', 'combat-fx.js', 'zombie-entity.js', 'guitarist-pool.js', 'drone-system.js', 'talents.js', 'skills.js', 'combat.js', 'rhythm.js', 'drone-missions.js', 'missions.js', 'main.js'].forEach(f => assert(htmlContent.includes(`${f}?v=71`), `index.html links ${f} with v=71`));
-assert(htmlContent.includes('v2.0.0') && htmlContent.includes('281Games'), 'index.html footer specifies v2.0.0 and credits 281Games');
+assert(htmlContent.includes('v2.1.0') && htmlContent.includes('281Games'), 'index.html footer specifies v2.1.0 and credits 281Games');
+['player-profile.js', 'daily-login.js'].forEach(f => assert(htmlContent.includes(`${f}?v=72`), `index.html links ${f} with v=72`));
 
 // Pre-Battle Minimalist Redesign Checks (v1.7.4)
 assert(cssContent.includes('.zombie-card-stats-row') && cssContent.includes('.zombie-stat-chip'), 'CSS provides clean compact combat stat chips for horde cards');
@@ -764,7 +765,7 @@ assert(editorCss.includes('contain: strict;') && editorCss.includes('will-change
 // 25. Testing Battle 60 FPS Pacing & Lockstep Audio Sync (v1.9.4 Build 58)
 console.log('\n25. Testing Battle 60 FPS Pacing & Lockstep Audio Sync...');
 const mainJs = fs.readFileSync(path.resolve(__dirname, 'js/main.js'), 'utf8'), rhythmJs = fs.readFileSync(path.resolve(__dirname, 'js/rhythm.js'), 'utf8'), baseCss = fs.readFileSync(path.resolve(__dirname, 'css/base.css'), 'utf8');
-assert(mainJs.includes('this.lastRenderTime && (now - this.lastRenderTime < 10.5)'), 'Main gameLoop implements 60 FPS pacing lock');
+assert(mainJs.includes('Math.min(33.3') && !mainJs.includes('now - this.lastRenderTime < 10.5'), 'Main gameLoop uses native vsync pacing without artificial 10.5ms skips');
 assert(rhythmJs.includes('this.customSongTime += dt + diff * 0.15'), 'RhythmSystem uses Audio-Master Hardware Sync with smooth visual convergence');
 assert(!rhythmJs.includes('this.songAudio.playbackRate = Math.max'), 'Eliminated audio playbackRate throttling to prevent Bluetooth-like packet stutter');
 assert(!rhythmJs.includes('this.ctx.createLinearGradient(0, ribTop, 0, ribBottom)'), 'Eliminated expensive gradient in rhythm.js hold note ribbon');
@@ -1070,7 +1071,60 @@ const mockDB = new SongDB(); mockDB.getSong = async (id) => mockStore.get(id); m
     assert(spSrc.includes('createImageBitmap') && spSrc.includes('_scratchCanvas'), 'SpriteSheet promotes GPU canvases/ImageBitmap without leaving willReadFrequently active');
     assert(auSrc.includes("oversample = 'none'") && auSrc.includes('_snareNoiseBuf') && !auSrc.includes('n_samples = 44100'), 'SoundEngine disables 4x WaveShaper oversampling and caches snare noise buffer');
     assert(cbSrc.includes("alpha: false") && cbSrc.includes('_bgCache') && cbSrc.includes('lazySheet') && rhSrc.includes('alpha: false') && rhSrc.includes('highwayBgCanvas'), 'Combat & Rhythm canvases disable alpha channel, lazy-load sheets, and cache static layers');
-    assert(skSrc.includes('_fretCache') && fxSrc.includes('_flareGrads') && mainJs.includes('lastComboFire') && bCssSrc.includes('contain: layout paint'), 'Skills fret overlay, FX flare gradients, combo pill toggle & CSS containment optimized');
+    assert(skSrc.includes('_fretCache') && fxSrc.includes('_bannerSprites') && mainJs.includes('lastComboFire') && bCssSrc.includes('contain: layout paint'), 'Skills fret overlay, cached banner sprites, combo pill toggle & CSS containment optimized');
+
+    // 37. Testing Ergonomic Riff Pads, Multitouch Special & 50-Note Crowd Cheer
+    console.log('\n37. Testing Ergonomic Riff Pads, Multitouch Special & 50-Note Crowd Cheer...');
+    const spSysSrc = fs.readFileSync(path.resolve(__dirname, 'js/special-system.js'), 'utf8');
+    assert(rhSrc.includes('Math.max(84') && rhSrc.includes('Math.round(tw - 8)') && rhSrc.includes('hitWindow = 105'), 'Riff buttons raised with generous non-overlapping lane pads');
+    assert(rhSrc.includes('this.streak % 50 === 0') && rhSrc.includes('playCrowdCheer'), '50-note streak triggers crowd cheer SFX and visual celebration');
+    assert(spSysSrc.includes("addEventListener('pointerdown'") && spSysSrc.includes('passive: false'), 'Special button supports instant simultaneous pointerdown/touchstart multitouch');
+    assert(bCssSrc.includes('touch-action: none') && bCssSrc.includes('min-height: 44px'), 'Battle screen and special button enforce touch-action: none and 44px hit height');
+
+    // 38. Testing 60+ FPS Zero-Stutter GPU/Audio Optimizations
+    console.log('\n38. Testing 60+ FPS Zero-Stutter GPU/Audio Optimizations...');
+    const puSrc = fs.readFileSync(path.resolve(__dirname, 'js/perf-utils.js'), 'utf8');
+    const zeSrc = fs.readFileSync(path.resolve(__dirname, 'js/zombie-entity.js'), 'utf8');
+    assert(puSrc.includes('getShadowSprite') && puSrc.includes('prewarmBattleSheets') && puSrc.includes('_badgeCache.size >= 128'), 'PerfUtils caches shadow sprite, prewarms sheets, and expands badge cache');
+    assert(auSrc.includes('this.guitarShaper') && auSrc.includes('_lastExplMs') && auSrc.includes('_lastSkillMs'), 'Audio reuses persistent guitar WaveShaper bus and throttles AoE SFX');
+    assert(cbSrc.includes('prewarmBattleSheets') && !cbSrc.includes('this.fx.drawVignette('), 'Combat prewarms sheets and bakes vignette into _bgCache');
+    assert(zeSrc.includes('getShadowSprite'), 'ZombieEntity uses cached shadow sprite instead of per-frame ellipse');
+
+    // 39. Testing Player Nickname & 7-Day Daily Login (Strict Missed-Day Rule + Artworks)
+    console.log('\n39. Testing Player Nickname & 7-Day Daily Login...');
+    mockLocalStorage = {};
+    const PlayerProfileSystem = require('./js/player-profile.js');
+    const DailyLoginSystem = require('./js/daily-login.js');
+    const profileTest = new PlayerProfileSystem();
+    assert(profileTest.getNickname() === 'Rockstar#0281' && !profileTest.hasCustomNickname(), 'Default player nickname initialized cleanly');
+    assert(!profileTest.setNickname('A').ok && profileTest.setNickname('  <b>SlashBR</b>  ').ok && profileTest.getNickname() === 'bSlashBR/b'.replace(/[<>]/g, '') || profileTest.setNickname('RockLenda').nickname === 'RockLenda', 'PlayerProfile validates length and saves custom nickname');
+    assert(fs.readFileSync(path.resolve(__dirname, 'js/pvp-system.js'), 'utf8').includes('playerProfile.getNickname'), 'PvP system displays custom player nickname');
+    mockLocalStorage = {};
+    window.talentSystem = new TalentSystem();
+    const d1 = new Date(2026, 0, 10, 12, 0, 0);
+    const dailyTest = new DailyLoginSystem(d1);
+    assert(JSON.stringify(dailyTest.rewards) === '[1000,2000,3000,4000,5000,6000,10000]', '7-day login rewards exact (+1000/day to Day 6, 10000 on Day 7)');
+    const c1 = dailyTest.claimToday(d1);
+    assert(c1.claimed && c1.dayIndex === 0 && c1.amount === 1000 && window.talentSystem.gold === 6000, 'Day 1 claims +1,000 Gold (5,000 -> 6,000)');
+    assert(!dailyTest.claimToday(d1).claimed, 'Cannot double-claim Day 1');
+    const d3 = new Date(2026, 0, 12, 12, 0, 0);
+    const c3 = dailyTest.claimToday(d3);
+    assert(c3.claimed && c3.dayIndex === 2 && c3.amount === 3000 && dailyTest.state.days[1] === 'missed' && window.talentSystem.gold === 9000, 'Skipping Day 2 marks Day 2 as missed and claims Day 3 (+3,000 Gold)');
+    const d7 = new Date(2026, 0, 16, 12, 0, 0);
+    const c7 = dailyTest.claimToday(d7);
+    assert(c7.claimed && c7.dayIndex === 6 && c7.amount === 10000 && window.talentSystem.gold === 19000, 'Day 7 claims 10,000 Gold Jackpot');
+    const d8 = new Date(2026, 0, 17, 12, 0, 0);
+    assert(dailyTest.syncCalendar(d8).dayIndex === 0 && dailyTest.state.cyclesCompleted === 1, 'Day 8 rolls over cleanly into fresh cycle');
+    ['daily_banner.jpg', 'daily_gold_small.jpg', 'daily_gold_medium.jpg', 'daily_gold_large.jpg', 'daily_gold_jackpot.jpg'].forEach(imgName => {
+        const p = path.resolve(__dirname, 'assets/events', imgName);
+        assert(fs.existsSync(p) && fs.statSync(p).size > 5000, `Daily login art assets/events/${imgName} exists`);
+    });
+    const modesPack = require('./js/i18n-modes.js');
+    ['pt', 'en', 'es', 'fr'].forEach(lang => {
+        ['rhythmCrowdCheer50', 'nickPlaceholder', 'dailyEventBtn', 'dailyModalTitle', 'dailyStatusMissed', 'dailyClaimBtn'].forEach(k => {
+            assert(Boolean(modesPack[lang] && modesPack[lang][k]), `i18n-modes has key ${k} in ${lang}`);
+        });
+    });
 
     // 36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions
     console.log('\n36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions...');

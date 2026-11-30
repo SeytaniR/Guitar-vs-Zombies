@@ -55,7 +55,7 @@ class CombatFX {
     }
 
     addFloatingText(text, x, y, color = '#ffff00', isCrit = false) {
-        if (this.floatingTexts.length >= 24) this.floatingTexts.shift();
+        if (this.floatingTexts.length >= 16) this.floatingTexts.shift();
         this.floatingTexts.push({
             text: text,
             x: x + (Math.random() - 0.5) * 16,
@@ -464,14 +464,15 @@ class CombatFX {
 
     drawEffects(ctx, fxSheet) {
         // Explosions
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        this.explosions.forEach(ex => {
-            if (fxSheet) {
+        if (this.explosions.length > 0 && fxSheet) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < this.explosions.length; i++) {
+                const ex = this.explosions[i];
                 fxSheet.drawFrame(ctx, ex.frame, ex.x, ex.y, ex.scale, false);
             }
-        });
-        ctx.restore();
+            ctx.restore();
+        }
 
         // Shockwaves (Zero per-item save/restore)
         if (this.shockwaves.length > 0) {
@@ -500,19 +501,26 @@ class CombatFX {
             ctx.restore();
         }
 
-        // Floating Text (Single save/restore outside loop)
+        // Floating Text (Pre-rendered PerfUtils badge sprites avoid per-frame strokeText)
         if (this.floatingTexts.length > 0) {
+            const pu = (typeof window !== 'undefined') ? window.PerfUtils : null;
             ctx.save();
             ctx.textAlign = 'center';
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 3;
             for (let i = 0; i < this.floatingTexts.length; i++) {
                 const ft = this.floatingTexts[i];
-                ctx.globalAlpha = Math.max(0, ft.alpha);
-                ctx.font = `bold ${Math.round(14 * ft.scale)}px 'Impact', sans-serif`;
-                ctx.strokeText(ft.text, ft.x, ft.y);
-                ctx.fillStyle = ft.color;
-                ctx.fillText(ft.text, ft.x, ft.y);
+                const a = Math.max(0, ft.alpha);
+                if (a <= 0.02) continue;
+                const px = Math.round(14 * ft.scale);
+                const font = `bold ${px}px 'Impact', sans-serif`;
+                const badge = (pu && pu.getTextBadge) ? pu.getTextBadge(`ft|${px}|${ft.color}|${ft.text}`, ft.text, font, ft.color, '#000000', 3) : null;
+                ctx.globalAlpha = a;
+                if (badge) {
+                    ctx.drawImage(badge.canvas, Math.round(ft.x - badge.halfW), Math.round(ft.y - badge.halfH));
+                } else {
+                    ctx.strokeStyle = '#000000'; ctx.lineWidth = 3; ctx.font = font;
+                    ctx.strokeText(ft.text, ft.x, ft.y);
+                    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+                }
             }
             ctx.restore();
         }
@@ -523,55 +531,44 @@ class CombatFX {
 
     drawMultiKillBanners(ctx) {
         if (!this.multiKillBanners || this.multiKillBanners.length === 0) return;
-        if (!this._flareGrads) this._flareGrads = {};
-        const flareW = 220;
-        this.multiKillBanners.forEach(b => {
-            if (b.alpha <= 0) return;
+        if (!this._bannerSprites) this._bannerSprites = {};
+        const canCache = (typeof document !== 'undefined' && typeof document.createElement === 'function');
+        for (let i = 0; i < this.multiKillBanners.length; i++) {
+            const b = this.multiKillBanners[i];
+            if (b.alpha <= 0) continue;
             ctx.save();
             ctx.globalAlpha = Math.max(0, b.alpha);
-
-            const pulse = 1.0 + Math.sin(b.age * 12) * 0.04;
-            const currentScale = b.scale * pulse;
-
+            const currentScale = b.scale * (1.0 + Math.sin(b.age * 12) * 0.04);
             ctx.translate(b.x, b.y);
             ctx.scale(currentScale, currentScale);
-            ctx.transform(1, 0, -0.12, 1, 0, 0);
-
-            // Cached radial flare gradient per banner color
-            let flareGrad = this._flareGrads[b.color];
-            if (!flareGrad) {
-                flareGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, flareW / 2);
-                flareGrad.addColorStop(0, b.color + '44');
-                flareGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                this._flareGrads[b.color] = flareGrad;
+            if (canCache) {
+                const key = `${b.color}|${b.title}|${b.sub}`;
+                let sprite = this._bannerSprites[key];
+                if (!sprite) {
+                    sprite = document.createElement('canvas');
+                    sprite.width = 300; sprite.height = 90;
+                    const oc = sprite.getContext('2d');
+                    if (oc) {
+                        oc.translate(150, 45);
+                        oc.transform(1, 0, -0.12, 1, 0, 0);
+                        const fg = oc.createRadialGradient(0, 0, 10, 0, 0, 110);
+                        fg.addColorStop(0, b.color + '44'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+                        oc.fillStyle = fg; oc.fillRect(-110, -35, 220, 70);
+                        oc.font = "900 italic 28px 'Impact', 'Arial Black', sans-serif";
+                        oc.textAlign = 'center'; oc.textBaseline = 'middle';
+                        oc.lineWidth = 6; oc.strokeStyle = '#000000'; oc.strokeText(b.title, 0, -6);
+                        oc.fillStyle = b.color; oc.fillText(b.title, 0, -6);
+                        oc.lineWidth = 1.8; oc.strokeStyle = '#ffffff'; oc.strokeText(b.title, 0, -6);
+                        oc.font = "bold italic 11px 'Segoe UI', 'Impact', sans-serif";
+                        oc.lineWidth = 3.5; oc.strokeStyle = '#000000'; oc.strokeText(b.sub, 0, 18);
+                        oc.fillStyle = '#ffffff'; oc.fillText(b.sub, 0, 18);
+                    }
+                    this._bannerSprites[key] = sprite;
+                }
+                ctx.drawImage(sprite, -150, -45);
             }
-            ctx.fillStyle = flareGrad;
-            ctx.fillRect(-flareW / 2, -35, flareW, 70);
-
-            ctx.font = "900 italic 28px 'Impact', 'Arial Black', sans-serif";
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = '#000000';
-            ctx.strokeText(b.title, 0, -6);
-
-            ctx.fillStyle = b.color;
-            ctx.fillText(b.title, 0, -6);
-
-            ctx.lineWidth = 1.8;
-            ctx.strokeStyle = '#ffffff';
-            ctx.strokeText(b.title, 0, -6);
-
-            ctx.font = "bold italic 11px 'Segoe UI', 'Impact', sans-serif";
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = '#000000';
-            ctx.strokeText(b.sub, 0, 18);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(b.sub, 0, 18);
-
             ctx.restore();
-        });
+        }
     }
 
     drawAmbientEmbers(ctx) {

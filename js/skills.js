@@ -833,7 +833,7 @@ class SkillSystem {
             let entry = this._fretCache[laneIndex];
             if (!entry || entry.key !== cacheKey) {
                 const c = (entry && entry.canvas) || document.createElement('canvas');
-                c.width = 108; c.height = 76;
+                c.width = 108; c.height = 84;
                 const oc = c.getContext('2d');
                 const tr = (k, f) => (typeof i18n !== 'undefined' ? i18n.t(k, f) : f);
                 const badgeText = skill.manaCost > 0 ? (hasMana ? `⚡ ${skill.manaCost} MP` : tr('fretNoMpBadge', '⚡ SEM MP')) : tr('fretBasicBadge', 'BÁSICO');
@@ -847,7 +847,7 @@ class SkillSystem {
                 oc.globalAlpha = 1.0;
 
                 oc.font = 'bold 8.5px "Segoe UI", sans-serif';
-                const bw = Math.max(38, oc.measureText(badgeText).width + 10), bh = 14, by = 49;
+                const bw = Math.max(38, oc.measureText(badgeText).width + 10), bh = 14, by = 56;
                 oc.fillStyle = hasMana ? 'rgba(10, 15, 28, 0.85)' : 'rgba(38, 10, 10, 0.88)';
                 oc.strokeStyle = badgeColor; oc.lineWidth = 1;
                 oc.beginPath();
@@ -860,7 +860,7 @@ class SkillSystem {
                 entry = { key: cacheKey, canvas: c };
                 this._fretCache[laneIndex] = entry;
             }
-            ctx.drawImage(entry.canvas, Math.round(bx - 54), Math.round(hitZoneY - 22));
+            ctx.drawImage(entry.canvas, Math.round(bx - 54), Math.round(hitZoneY - 26));
         }
 
         if (hasMana && skill.manaCost > 0) {
@@ -869,10 +869,10 @@ class SkillSystem {
             ctx.save();
             ctx.strokeStyle = (skill.color || '#00d4ff') + '44';
             ctx.lineWidth = 3.5 + pulse * 2;
-            ctx.beginPath(); ctx.arc(bx, hitZoneY, 20 + pulse * 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(bx, hitZoneY, 24 + pulse * 2, 0, Math.PI * 2); ctx.stroke();
             ctx.strokeStyle = skill.color || '#00d4ff';
             ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(bx, hitZoneY, 18 + pulse * 1.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(bx, hitZoneY, 22 + pulse * 1.5, 0, Math.PI * 2); ctx.stroke();
             ctx.restore();
         }
     }

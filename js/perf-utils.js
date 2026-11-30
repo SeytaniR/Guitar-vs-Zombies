@@ -76,7 +76,7 @@
             ctx.fillText(text, w / 2, h / 2);
 
             const entry = { canvas, w, h, halfW: Math.round(w / 2), halfH: Math.round(h / 2) };
-            if (_badgeCache.size >= 64) {
+            if (_badgeCache.size >= 128) {
                 const oldestKey = _badgeCache.keys().next().value;
                 _badgeCache.delete(oldestKey);
             }
@@ -86,6 +86,50 @@
 
         clearBadgeCache() {
             _badgeCache.clear();
+        },
+
+        getShadowSprite() {
+            if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+            if (this._shadowSprite) return this._shadowSprite;
+            const c = document.createElement('canvas');
+            c.width = 48; c.height = 18;
+            const gctx = c.getContext('2d');
+            if (!gctx) return null;
+            const grad = gctx.createRadialGradient(24, 9, 2, 24, 9, 22);
+            grad.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
+            grad.addColorStop(0.65, 'rgba(0, 0, 0, 0.25)');
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            gctx.fillStyle = grad;
+            gctx.beginPath();
+            gctx.ellipse(24, 9, 22, 8, 0, 0, Math.PI * 2);
+            gctx.fill();
+            this._shadowSprite = c;
+            return c;
+        },
+
+        prewarmBattleSheets(combat, enemyList) {
+            if (!combat || !combat.assets) return;
+            const sheets = [combat.assets.fxSheet];
+            if (typeof combat.getActiveHeroSheet === 'function') sheets.push(combat.getActiveHeroSheet());
+            if (window.droneSystem && typeof window.droneSystem.getDroneSheet === 'function') {
+                sheets.push(window.droneSystem.getDroneSheet(window.droneSystem.getActiveDrone(), combat));
+            }
+            if (Array.isArray(enemyList) && typeof ZOMBIE_META_MAP !== 'undefined') {
+                for (let i = 0; i < enemyList.length; i++) {
+                    const def = enemyList[i];
+                    const k = (ZOMBIE_META_MAP[def && def.type] || {}).sheet || 'zombieSheet';
+                    sheets.push(combat.assets[k]);
+                }
+            }
+            if (typeof combat.drawBackground === 'function' && combat.canvas && combat.ctx) {
+                try { combat.drawBackground(); } catch (e) {}
+            }
+            for (let i = 0; i < sheets.length; i++) {
+                const s = sheets[i];
+                if (s && s.loaded && typeof s.processImages === 'function' && s.gridW === 0) {
+                    try { s.processImages(); } catch (e) {}
+                }
+            }
         }
     };
 

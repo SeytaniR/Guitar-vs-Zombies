@@ -744,10 +744,19 @@ class ZombieEntity {
         const shadowFade = Math.max(0.12, 0.45 - (airHeight / 110));
         const shadowMult = (this.type === 'mutant' || this.type === 'bloater' ? 1.3 : (this.scale / 0.5)) * Math.max(0.55, 1 - (airHeight / 95));
 
-        ctx.fillStyle = `rgba(0, 0, 0, ${shadowFade})`;
-        ctx.beginPath();
-        ctx.ellipse(this.x, this.y + 2, 16 * shadowMult, 5 * shadowMult, 0, 0, Math.PI * 2);
-        ctx.fill();
+        const shadowSprite = (typeof window !== 'undefined' && window.PerfUtils && typeof window.PerfUtils.getShadowSprite === 'function')
+            ? window.PerfUtils.getShadowSprite() : null;
+        if (shadowSprite) {
+            const prevA = ctx.globalAlpha;
+            ctx.globalAlpha = prevA * Math.min(1, shadowFade * 1.9);
+            ctx.drawImage(shadowSprite, this.x - 19 * shadowMult, this.y - 4.5 * shadowMult, 38 * shadowMult, 12 * shadowMult);
+            ctx.globalAlpha = prevA;
+        } else {
+            ctx.fillStyle = `rgba(0, 0, 0, ${shadowFade})`;
+            ctx.beginPath();
+            ctx.ellipse(this.x, this.y + 2, 16 * shadowMult, 5 * shadowMult, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // Select sprite sheet & offset via O(1) metadata map
         const meta = ZOMBIE_META_MAP[this.type];

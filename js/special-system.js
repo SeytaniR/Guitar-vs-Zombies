@@ -25,14 +25,25 @@ class SpecialSystem {
 
         if (this.btnEl && !this.initialized) {
             if (typeof this.btnEl.addEventListener === 'function') {
+                this._lastTriggerAt = 0;
+                const tryPointerActivate = (e) => {
+                    if (e && e.cancelable && typeof e.preventDefault === 'function') e.preventDefault();
+                    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+                    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+                    if (now - this._lastTriggerAt < 220) return;
+                    this._lastTriggerAt = now;
+                    this.activateSpecial();
+                };
+                this.btnEl.addEventListener('pointerdown', tryPointerActivate);
+                this.btnEl.addEventListener('touchstart', tryPointerActivate, { passive: false });
                 this.btnEl.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+                    if (now - this._lastTriggerAt < 220) return;
+                    this._lastTriggerAt = now;
                     this.activateSpecial();
                 });
-                this.btnEl.addEventListener('touchstart', (e) => {
-                    e.stopPropagation();
-                }, { passive: true });
             }
         }
 

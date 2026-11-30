@@ -899,15 +899,8 @@ class Game {
 
         const loop = (currentTime) => {
             const now = currentTime || performance.now();
-
-            // 60 FPS Pacing Lock for High-Refresh Displays (e.g. Redmi Note 14 Pro 120Hz/90Hz)
-            // Absorbs display refresh jitter while locking high-refresh screens at solid 60 FPS without frame drops
-            if (this.lastRenderTime && (now - this.lastRenderTime < 10.5)) {
-                this.animationId = requestAnimationFrame(loop);
-                return;
-            }
-
-            const deltaTime = Math.min(50, Math.max(1, now - (this.lastTime || now)));
+            // Native display sync (60/90/120Hz) with smooth deltaTime clamp
+            const deltaTime = Math.min(33.3, Math.max(1, now - (this.lastTime || now)));
             this.lastTime = now;
             this.lastRenderTime = now;
 
@@ -979,6 +972,10 @@ window.addEventListener('load', () => {
     if (typeof TalentSystem !== 'undefined') window.talentSystem = new TalentSystem();
     if (typeof SongStudio !== 'undefined' && window.songStudio) window.songStudio.init();
     if (typeof MetaMissionSystem !== 'undefined' && !window.metaMissionSystem) window.metaMissionSystem = new MetaMissionSystem();
+    if (typeof PlayerProfileSystem !== 'undefined' && !window.playerProfile) window.playerProfile = new PlayerProfileSystem();
+    if (typeof DailyLoginSystem !== 'undefined' && !window.dailyLogin) window.dailyLogin = new DailyLoginSystem();
     window.game = new Game();
     if (window.talentSystem) window.talentSystem.syncWithCombat();
+    if (window.playerProfile) window.playerProfile.init();
+    if (window.dailyLogin) window.dailyLogin.init();
 });

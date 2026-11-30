@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/menu.css?v=65">
     <link rel="stylesheet" href="css/map-select.css?v=65">
     <link rel="stylesheet" href="css/battle.css?v=71">
+    <link rel="stylesheet" href="css/daily-login.css?v=72">
     <link rel="stylesheet" href="css/skills.css?v=65">
     <link rel="stylesheet" href="css/talents.css?v=65">
     <link rel="stylesheet" href="css/song-studio.css?v=65">
@@ -53,6 +54,14 @@
                 <button id="menu-btn-settings" class="menu-tool-btn menu-settings-icon-btn btn-settings" title="Configurações" data-i18n-title="btnSettings">
                     <img src="assets/ui/icon_settings.svg" alt="Configurações" class="tool-btn-icon">
                 </button>
+            </div>
+
+            <div class="menu-online-row">
+                <span class="online-pill"><span class="online-dot"></span><span data-i18n="onlineStatusTag">ONLINE</span></span>
+                <input type="text" id="menu-player-nick-input" maxlength="16" autocomplete="off" data-i18n-placeholder="nickPlaceholder" placeholder="Seu Nick de Rockstar...">
+                <button id="menu-player-nick-save-btn" type="button" data-i18n="nickSaveBtn">SALVAR</button>
+                <span id="menu-online-rank" class="online-rank-pill">🥉 0</span>
+                <button id="menu-btn-daily-login" type="button" class="btn-daily-login"><span data-i18n="dailyEventBtn">🎁 BÔNUS 7 DIAS</span><span id="daily-login-badge" class="daily-login-badge" style="display:none;">!</span></button>
             </div>
 
             <div class="menu-hero-showcase">
@@ -115,7 +124,7 @@
             </nav>
 
             <div class="menu-footer">
-                <span data-i18n="menuFooter">Guitar vs Zombies v2.0.0 • Desenvolvido por 281Games</span>
+                <span data-i18n="menuFooter">Guitar vs Zombies v2.1.0 • Desenvolvido por 281Games</span>
             </div>
         </div>
 
@@ -1281,10 +1290,30 @@
     <script src="js/special-system.js?v=69"></script>
     <script src="js/combat.js?v=71"></script>
     <script src="js/rhythm.js?v=71"></script>
+    <div id="daily-login-modal" class="game-modal" role="dialog" aria-modal="true">
+        <div class="modal-content daily-login-content">
+            <div id="daily-coin-vfx-layer"></div>
+            <div class="daily-banner-hero">
+                <img src="assets/events/daily_banner.jpg" alt="Daily Tour Banner">
+                <div class="daily-banner-overlay">
+                    <h2 class="daily-banner-title" data-i18n="dailyModalTitle">🔥 TURNÊ DIÁRIA — BÔNUS DE 7 DIAS</h2>
+                    <p class="daily-banner-rule" data-i18n="dailyModalRule">Entre todo dia para resgatar até 10.000 Ouro! Se pular um dia, a recompensa daquele dia é perdida.</p>
+                </div>
+            </div>
+            <div id="daily-login-grid" class="daily-login-grid"></div>
+            <div class="daily-modal-actions">
+                <button id="daily-login-claim-btn" type="button" class="btn-daily-claim" data-i18n="dailyClaimBtn">🪙 RESGATAR RECOMPENSA</button>
+                <button id="daily-login-close-btn" type="button" class="btn-secondary" data-i18n="dailyCloseBtn">VOLTAR AO PALCO</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/drone-missions.js?v=71"></script>
     <script src="js/missions.js?v=71"></script>
     <script src="js/pvp-system.js?v=69"></script>
     <script src="js/countdown-system.js?v=64"></script>
+    <script src="js/player-profile.js?v=72"></script>
+    <script src="js/daily-login.js?v=72"></script>
     <script src="js/main.js?v=71"></script>
 </body>
 </html>

@@ -145,6 +145,7 @@ class CombatSystem {
         void this.assets.bg; void this.getActiveHeroSheet();
         if (window.droneSystem && typeof window.droneSystem.getDroneSheet === 'function') window.droneSystem.getDroneSheet(window.droneSystem.getActiveDrone(), this);
         if (typeof ZOMBIE_META_MAP !== 'undefined') this.activeEnemyTypes.forEach(t => { const k = (ZOMBIE_META_MAP[t && t.type] || {}).sheet || 'zombieSheet'; void this.assets[k]; });
+        if (window.PerfUtils && typeof window.PerfUtils.prewarmBattleSheets === 'function') window.PerfUtils.prewarmBattleSheets(this, this.activeEnemyTypes);
         this.battleStats = { damageDealt: 0, zombiesKilled: 0, coinsEarned: 0, hitsReceived: 0, matchStartTime: performance.now() };
         this.matchActive = true;
         const cw = Math.max(200, this.canvas ? this.canvas.width : 360);
@@ -927,7 +928,7 @@ class CombatSystem {
             if (!this._zSort) this._zSort = (a, b) => (a.y + (a.jumpArcY || 0)) - (b.y + (b.jumpArcY || 0));
             this.entities.zombies.sort(this._zSort);
         }
-        this.entities.zombies.forEach(z => z.draw(this.ctx, this.assets));
+        for (let i = 0; i < this.entities.zombies.length; i++) this.entities.zombies[i].draw(this.ctx, this.assets);
 
         // 6. Draw Hero
         const activeSheet = this.getActiveHeroSheet();
@@ -961,9 +962,8 @@ class CombatSystem {
         }
         this.ctx.restore();
 
-        // 8 & 9. VFX, Vignette & Cinematics
+        // 8. VFX & Cinematics (vignette baked once inside _bgCache)
         this.fx.drawEffects(this.ctx, this.assets.fxSheet);
-        this.fx.drawVignette(this.ctx, this.canvas.width, this.canvas.height);
         if (this.isVictorySequence) this.fx.drawVictoryFinaleOverlay(this.ctx, this.canvas.width, this.canvas.height, this.victorySequenceTimer, 2.4);
         if (this.isDefeatSequence) this.fx.drawDefeatCinematicOverlay(this.ctx, this.canvas.width, this.canvas.height, this.defeatSequenceTimer, 1.8);
         if (this.isGameOver && !this.isDefeatSequence) this.fx.drawGameOverOverlay(this.ctx, this.canvas.width, this.canvas.height);
@@ -978,18 +978,18 @@ class CombatSystem {
         const key = `${bg.src}|${cw}x${ch}`;
         if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
             if (!this._bgCache || this._bgCache.key !== key) {
-                const c = (this._bgCache && this._bgCache.canvas) || document.createElement('canvas');
-                c.width = cw; c.height = ch;
+                const c = (this._bgCache && this._bgCache.canvas) || document.createElement('canvas'); c.width = cw; c.height = ch;
                 const m = this.getRoadMetrics(), bctx = c.getContext('2d', { alpha: false }) || c.getContext('2d');
-                if (m.drawW > 0 && m.drawH > 0 && bctx) bctx.drawImage(bg, m.drawX, m.drawY, m.drawW, m.drawH);
+                if (m.drawW > 0 && m.drawH > 0 && bctx) {
+                    bctx.drawImage(bg, m.drawX, m.drawY, m.drawW, m.drawH);
+                    const vg = bctx.createRadialGradient(cw / 2, ch / 2, ch * 0.35, cw / 2, ch / 2, cw * 0.72);
+                    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+                    bctx.fillStyle = vg; bctx.fillRect(0, 0, cw, ch);
+                }
                 this._bgCache = { key, canvas: c };
             }
-            this.ctx.drawImage(this._bgCache.canvas, 0, 0);
-            return;
+            this.ctx.drawImage(this._bgCache.canvas, 0, 0); return;
         }
-        const m = this.getRoadMetrics();
-        if (m.drawW > 0 && m.drawH > 0) this.ctx.drawImage(bg, m.drawX, m.drawY, m.drawW, m.drawH);
+        const m = this.getRoadMetrics(); if (m.drawW > 0 && m.drawH > 0) this.ctx.drawImage(bg, m.drawX, m.drawY, m.drawW, m.drawH);
     }
-}
-
-window.CombatSystem = CombatSystem;
+} window.CombatSystem = CombatSystem;

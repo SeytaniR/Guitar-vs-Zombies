@@ -662,6 +662,104 @@
     color: #d8d8e8;
 }
 
+.menu-online-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(16, 18, 36, 0.92), rgba(28, 16, 48, 0.88));
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+}
+
+.online-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(0, 255, 136, 0.14);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    color: #5dff9e;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+}
+
+.online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00ff66;
+    box-shadow: 0 0 6px #00ff66;
+}
+
+#menu-player-nick-input {
+    flex: 1;
+    min-width: 115px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(8, 7, 18, 0.85);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    outline: none;
+}
+
+#menu-player-nick-input:focus {
+    border-color: #00e5ff;
+}
+
+#menu-player-nick-save-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #00e5ff, #0088ff);
+    color: #090814;
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.online-rank-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffd700;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.btn-daily-login {
+    position: relative;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(255, 119, 0, 0.24));
+    color: #ffd700;
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.daily-login-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    padding: 0 5px;
+    height: 15px;
+    border-radius: 999px;
+    background: #ff2255;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+}
+
 .menu-footer {
     text-align: center;
     font-size: 9px;

@@ -61,7 +61,7 @@ class RhythmSystem {
         const p = this.canvas.parentElement, w = (p && p.clientWidth > 0) ? p.clientWidth : (window.innerWidth || 360), h = (p && p.clientHeight > 0) ? p.clientHeight : (Math.floor(window.innerHeight * 0.5) || 300);
         if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
     }
-    getHitZoneY() { return Math.round(this.canvas.height - 54); }
+    getHitZoneY() { return Math.round(this.canvas.height - Math.max(84, Math.min(112, this.canvas.height * 0.24))); }
 
     setupInputHandlers() {
         const getLaneFromX = (clientX) => {
@@ -75,7 +75,7 @@ class RhythmSystem {
         const onDown = (lane, id) => {
             if (this.isPaused || this.pvpFinaleMode) return;
             const now = performance.now();
-            if (now - lastTapTime[lane] < 60) return;
+            if (now - lastTapTime[lane] < 35) return;
             lastTapTime[lane] = now;
             if (id !== undefined) this.pointerLaneMap.set(id, lane);
             if (window.soundEngine) window.soundEngine.resume();
@@ -164,19 +164,14 @@ class RhythmSystem {
         this.laneHolding[lane] = true;
         this.lanePresses[lane] = true;
         const hitZoneY = this.getHitZoneY();
-        const hitWindow = 95; // Balanced generous window for mobile touch latency
-
-        // Find closest note in this lane
+        const hitWindow = 105; // Ergonomic window tuned for fast mobile multitouch
         let closestNote = null;
         let minDist = Infinity;
-
-        for (const note of this.notes) {
+        for (let i = 0, len = this.notes.length; i < len; i++) {
+            const note = this.notes[i];
             if (note.track === lane && note.active && !note.hit) {
                 const dist = Math.abs(note.y - hitZoneY);
-                if (dist < hitWindow && dist < minDist) {
-                    minDist = dist;
-                    closestNote = note;
-                }
+                if (dist < hitWindow && dist < minDist) { minDist = dist; closestNote = note; }
             }
         }
 
@@ -248,11 +243,21 @@ class RhythmSystem {
                 }
             }
 
-            // 2. Rhythmic Heal (heal hero every 10 streak)
+            // 2. Rhythmic Heal & 50-Note Streak Crowd Cheer Celebration
             if (this.streak > 0 && this.streak % 10 === 0) {
                 const healAmt = window.talentSystem ? window.talentSystem.getStat('rhythmic_heal') : 0;
-                if (healAmt > 0 && window.game && window.game.combat) {
-                    window.game.combat.healHero(healAmt);
+                if (healAmt > 0 && window.game && window.game.combat) window.game.combat.healHero(healAmt);
+            }
+            if (this.streak > 0 && this.streak % 50 === 0) {
+                if (window.soundEngine && typeof window.soundEngine.playCrowdCheer === 'function') {
+                    window.soundEngine.playCrowdCheer({ fadeIn: 0.15, fadeOut: 0.7, volume: 0.55 });
+                }
+                const cbt = window.game && window.game.combat;
+                if (cbt) {
+                    const hp = cbt.getHeroPosition();
+                    const msg = (typeof i18n !== 'undefined') ? i18n.t('rhythmCrowdCheer50', `📣 TORCIDA ENLOUQUECIDA! ${this.streak}x! 🤘`, { streak: this.streak }) : `📣 TORCIDA ENLOUQUECIDA! ${this.streak}x! 🤘`;
+                    cbt.addFloatingText(msg, hp.x + 35, hp.y - 75, '#00ffff', true);
+                    if (cbt.fx) cbt.fx.spawnBurst(hp.x + 25, hp.y - 30, '#ffd700', 10, 80, 3, 0.45);
                 }
             }
 
@@ -592,12 +597,17 @@ class RhythmSystem {
         const bctx = c.getContext('2d', { alpha: false }) || c.getContext('2d');
         const tw = cw / this.tracks;
         bctx.fillStyle = '#0f0f18'; bctx.fillRect(0, 0, cw, ch);
+        const padY = Math.round(hitZoneY - 36), padH = 72;
         for (let i = 0; i < this.tracks; i++) {
-            const tx = i * tw;
+            const tx = i * tw, padX = Math.round(tx + 4), padW = Math.round(tw - 8), col = this.colors[i];
             bctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'; bctx.lineWidth = 1.5;
             bctx.beginPath(); bctx.moveTo(tx + tw / 2, 0); bctx.lineTo(tx + tw / 2, ch); bctx.stroke();
             bctx.strokeStyle = '#222233'; bctx.lineWidth = 1;
             bctx.beginPath(); bctx.moveTo(tx, 0); bctx.lineTo(tx, ch); bctx.stroke();
+            bctx.fillStyle = 'rgba(20, 20, 38, 0.85)';
+            bctx.fillRect(padX, padY, padW, padH);
+            bctx.strokeStyle = col.main + '55'; bctx.lineWidth = 1.5;
+            bctx.strokeRect(padX, padY, padW, padH);
         }
         bctx.strokeStyle = 'rgba(0, 255, 255, 0.28)'; bctx.lineWidth = 7;
         bctx.beginPath(); bctx.moveTo(0, hitZoneY); bctx.lineTo(cw, hitZoneY); bctx.stroke();
@@ -637,34 +647,25 @@ class RhythmSystem {
             this.ctx.fillRect(0, 0, cw, ch);
         }
 
-        // 3. Draw Fret Buttons (Target Pads)
+        // 3. Draw Ergonomic Fret Buttons (Enlarged non-overlapping lane pads + pads)
         for (let i = 0; i < this.tracks; i++) {
-            const bx = i * trackW + trackW / 2;
-            const col = this.colors[i];
-            const isPressed = this.laneFlashes[i] > 0.2;
-
+            const tx = i * trackW, bx = tx + trackW / 2, col = this.colors[i], isPressed = this.laneFlashes[i] > 0.2;
+            if (isPressed) {
+                this.ctx.fillStyle = col.main + '30';
+                this.ctx.fillRect(Math.round(tx + 4), Math.round(hitZoneY - 36), Math.round(trackW - 8), 72);
+                this.ctx.strokeStyle = col.main; this.ctx.lineWidth = 2;
+                this.ctx.strokeRect(Math.round(tx + 4), Math.round(hitZoneY - 36), Math.round(trackW - 8), 72);
+            }
             this.ctx.save();
             this.ctx.translate(bx, hitZoneY);
-            if (isPressed) this.ctx.scale(1.18, 1.18);
-
-            // Fast GPU halo stroke instead of multi-pass shadowBlur
-            this.ctx.strokeStyle = col.main + (isPressed ? '66' : '33');
+            if (isPressed) this.ctx.scale(1.15, 1.15);
+            this.ctx.strokeStyle = col.main + (isPressed ? '77' : '38');
             this.ctx.lineWidth = isPressed ? 7 : 5;
-            this.ctx.beginPath();
-            this.ctx.arc(0, 0, 19, 0, Math.PI * 2);
-            this.ctx.stroke();
-
-            this.ctx.strokeStyle = col.main;
-            this.ctx.lineWidth = 2.5;
-            this.ctx.beginPath();
-            this.ctx.arc(0, 0, 18, 0, Math.PI * 2);
-            this.ctx.stroke();
-
-            this.ctx.fillStyle = isPressed ? col.main : 'rgba(0, 0, 0, 0.6)';
-            this.ctx.beginPath();
-            this.ctx.arc(0, 0, 12, 0, Math.PI * 2);
-            this.ctx.fill();
-
+            this.ctx.beginPath(); this.ctx.arc(0, 0, 24, 0, Math.PI * 2); this.ctx.stroke();
+            this.ctx.strokeStyle = col.main; this.ctx.lineWidth = 2.5;
+            this.ctx.beginPath(); this.ctx.arc(0, 0, 22, 0, Math.PI * 2); this.ctx.stroke();
+            this.ctx.fillStyle = isPressed ? col.main : 'rgba(0, 0, 0, 0.65)';
+            this.ctx.beginPath(); this.ctx.arc(0, 0, 15, 0, Math.PI * 2); this.ctx.fill();
             this.ctx.restore();
 
             if (window.skillSystem && typeof window.skillSystem.drawLaneFretOverlay === 'function') {

@@ -34,6 +34,17 @@ class SoundEngine {
             this.crowdMasterGain = this.ctx.createGain();
             this.crowdMasterGain.gain.setValueAtTime(this.muted ? 0 : 1.0, this.ctx.currentTime);
             this.crowdMasterGain.connect(this.ctx.destination);
+            // Persistent stereo/drive guitar bus avoids per-chord WaveShaper/Filter allocations
+            if (typeof this.ctx.createWaveShaper === 'function' && typeof this.ctx.createBiquadFilter === 'function') {
+                this.guitarShaper = this.ctx.createWaveShaper();
+                this.guitarShaper.curve = this.distortionCurve;
+                this.guitarShaper.oversample = 'none';
+                this.guitarFilter = this.ctx.createBiquadFilter();
+                this.guitarFilter.type = 'lowpass';
+                this.guitarFilter.frequency.setValueAtTime(2200, this.ctx.currentTime);
+                this.guitarShaper.connect(this.guitarFilter);
+                this.guitarFilter.connect(this.masterGain);
+            }
             this.initialized = true;
             this.preloadCrowdSfx();
         } catch (e) {
@@ -81,37 +92,22 @@ class SoundEngine {
         const now = this.ctx.currentTime;
         const duration = 0.55;
 
-        // Create distortion waveshaper (zero 4x FIR resampling overhead on mobile)
-        const waveshaper = this.ctx.createWaveShaper();
-        waveshaper.curve = this.distortionCurve;
-        waveshaper.oversample = 'none';
-
-        // Lowpass filter for warm amp tone
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2400, now);
-        filter.frequency.exponentialRampToValueAtTime(800, now + duration);
-
-        // Gain envelope
         const chordGain = this.ctx.createGain();
         chordGain.gain.setValueAtTime(0.35, now);
         chordGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-        waveshaper.connect(filter);
-        filter.connect(chordGain);
-        chordGain.connect(this.masterGain);
+        const dest = this.guitarShaper || this.masterGain;
+        chordGain.connect(dest);
 
-        // 3 oscillators per power chord
-        chord.forEach((freq, idx) => {
+        for (let idx = 0; idx < chord.length; idx++) {
             const osc = this.ctx.createOscillator();
             osc.type = idx === 0 ? 'sawtooth' : 'square';
-            osc.frequency.setValueAtTime(freq, now);
-            // Slight detune for fat chorus feel
+            osc.frequency.setValueAtTime(chord[idx], now);
             osc.detune.setValueAtTime((idx - 1) * 7, now);
-            osc.connect(waveshaper);
+            osc.connect(chordGain);
             osc.start(now);
             osc.stop(now + duration);
-        });
+        }
     }
 
     playSustainTick(lane = 0) {
@@ -198,6 +194,9 @@ class SoundEngine {
 
     playExplosion() {
         if (!this.ctx || this.muted) return;
+        const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (this._lastExplMs && (tMs - this._lastExplMs) < 45) return;
+        this._lastExplMs = tMs;
         this.resume();
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
@@ -240,6 +239,9 @@ class SoundEngine {
 
     playSkillSfx(type = 'dps') {
         if (!this.ctx || this.muted) return;
+        const tMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (this._lastSkillMs && (tMs - this._lastSkillMs) < 40) return;
+        this._lastSkillMs = tMs;
         this.resume();
         const now = this.ctx.currentTime;
 

@@ -360,7 +360,7 @@ class PvPSystem {
 
         // Player Side
         const pDrone = (window.droneSystem && typeof window.droneSystem.getActiveDrone === 'function') ? window.droneSystem.getActiveDrone() : null;
-        setVal('pvp-player-name', (playerHero && playerHero.name) || tr('pvpYou', 'Você'));
+        setVal('pvp-player-name', (window.playerProfile && window.playerProfile.hasCustomNickname()) ? window.playerProfile.getNickname() : ((playerHero && playerHero.name) || tr('pvpYou', 'Você')));
         setVal('pvp-player-level', `${lvlStr} ${(playerHero && playerHero.level) || 1}`);
         setVal('pvp-player-rank', this.getRank().badge);
         if (pDrone) setVal('pvp-player-drone', `🛸 ${tr('drone_' + pDrone.id + '_name', pDrone.name)}`);
