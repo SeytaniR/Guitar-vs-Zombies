@@ -72,6 +72,7 @@ class Game {
                 const el = document.getElementById(id);
                 if (el) el.classList.remove('open');
             });
+            if (window.dailyLogin && typeof window.dailyLogin.checkAutoOpen === 'function') window.dailyLogin.checkAutoOpen(false);
         } else if (screenName === 'map-select') {
             this.prepareMapScreen();
         } else if (screenName === 'battle') {
@@ -980,6 +981,7 @@ window.addEventListener('load', () => {
     window.game = new Game();
     if (window.talentSystem) window.talentSystem.syncWithCombat();
     if (window.playerProfile) window.playerProfile.init();
+    if (window.i18n && typeof window.i18n.initLanguageOnboardingUI === 'function') window.i18n.initLanguageOnboardingUI();
     if (window.dailyLogin) window.dailyLogin.init();
     if (window.soundEngine && typeof window.soundEngine.initAudioSettingsUI === 'function') { window.soundEngine.initAudioSettingsUI(); window.soundEngine.onScreenChange('menu'); }
 });

@@ -163,6 +163,8 @@
         "dailyClaimedBtn": "✓ RECOMPENSA DE HOJE RESGATADA", "dailyClaimedToast": "🪙 +{gold} Ouro resgatado (Dia {day})!",
         "dailyCloseBtn": "VOLTAR AO PALCO",
         "gearVolSfxLabel": "🔊 Efeitos Sonoros", "gearVolBattleLabel": "🎸 Música em Batalha", "gearVolMenuLabel": "🎵 Música nos Menus",
+        "langModalTitle": "🌍 ESCOLHA SEU IDIOMA", "langModalSub": "Selecione o idioma do jogo para começar o show!",
+        "langModalDetected": "DISPOSITIVO", "langModalContinue": "🤘 CONTINUAR",
         },
         en: {
         "zombie_short_punk_walker": "COMMON", "zombie_full_punk_walker": "Normal / Punk",
@@ -314,6 +316,8 @@
         "dailyClaimedBtn": "✓ TODAY'S REWARD CLAIMED", "dailyClaimedToast": "🪙 +{gold} Gold claimed (Day {day})!",
         "dailyCloseBtn": "BACK TO STAGE",
         "gearVolSfxLabel": "🔊 Sound Effects", "gearVolBattleLabel": "🎸 Battle Music", "gearVolMenuLabel": "🎵 Menu Music",
+        "langModalTitle": "🌍 CHOOSE YOUR LANGUAGE", "langModalSub": "Select your game language to start the show!",
+        "langModalDetected": "DEVICE", "langModalContinue": "🤘 CONTINUE",
         },
         es: {
         "zombie_short_punk_walker": "COMÚN", "zombie_full_punk_walker": "Normal / Punk",
@@ -472,6 +476,8 @@
         "dailyClaimedBtn": "✓ RECOMPENSA DE HOY RECLAMADA", "dailyClaimedToast": "🪙 +{gold} Oro reclamado (Día {day})!",
         "dailyCloseBtn": "VOLVER AL ESCENARIO",
         "gearVolSfxLabel": "🔊 Efectos de Sonido", "gearVolBattleLabel": "🎸 Música en Batalla", "gearVolMenuLabel": "🎵 Música en Menús",
+        "langModalTitle": "🌍 ELIGE TU IDIOMA", "langModalSub": "¡Selecciona el idioma del juego para empezar el show!",
+        "langModalDetected": "DISPOSITIVO", "langModalContinue": "🤘 CONTINUAR",
         },
         fr: {
         "zombie_short_punk_walker": "COMMUN", "zombie_full_punk_walker": "Normal / Punk",
@@ -629,6 +635,8 @@
         "dailyClaimedBtn": "✓ RÉCOMPENSE DU JOUR RÉCLAMÉE", "dailyClaimedToast": "🪙 +{gold} Or réclamé (Jour {day}) !",
         "dailyCloseBtn": "RETOUR À LA SCÈNE",
         "gearVolSfxLabel": "🔊 Effets Sonores", "gearVolBattleLabel": "🎸 Musique de Combat", "gearVolMenuLabel": "🎵 Musique des Menus",
+        "langModalTitle": "🌍 CHOISISSEZ VOTRE LANGUE", "langModalSub": "Sélectionnez la langue du jeu pour lancer le concert !",
+        "langModalDetected": "APPAREIL", "langModalContinue": "🤘 CONTINUER",
         }
     };
 

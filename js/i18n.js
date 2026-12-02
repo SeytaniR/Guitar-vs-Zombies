@@ -3,6 +3,8 @@
 
 class I18n {
     constructor() {
+        this.deviceLangMatched = false;
+        this.hasSavedLanguage = false;
         this.currentLang = this.detectInitialLanguage();
         this.listeners = [];
         this.translations = {
@@ -13,7 +15,7 @@ class I18n {
                 "dockBattle": "BATALHA", "dockCampaign": "CAMPANHA", "dockShop": "Loja", "dockTalents": "Talentos", "dockPvp": "PvP", "dockMissions": "Missões", "dockStudio": "Estúdio",
                 "btnShop": "LOJA DE GUITARRISTAS", "shopTitle": "🛒 LOJA DE GUITARRISTAS", "shopSub": "CONTRATE AS MAIORES LENDAS DO ROCK PARA DETONAR A HORDA!", "shopEquipped": "EQUIPADO",
                 "shopEquip": "EQUIPAR", "shopBuy": "COMPRAR", "btnTalents": "ÁRVORE DE TALENTOS", "btnMissions": "MISSÕES & CAÇADA DE ZUMBIS", "btnStudio": "ESTÚDIO DE MÚSICA & RITMO",
-                "btnSettings": "CONFIGURAÇÕES", "btnPvP": "⚔️ DUELO ONLINE PVP", "menuFooter": "Guitar vs Zombies v2.1.0 • Desenvolvido por 281Games", "mapBack": "⬅️ Voltar",
+                "btnSettings": "CONFIGURAÇÕES", "btnPvP": "⚔️ DUELO ONLINE PVP", "menuFooter": "Guitar vs Zombies v2.2.0 • Desenvolvido por 281Games", "mapBack": "⬅️ Voltar",
                 "mapTitle": "PREPARAÇÃO DA BATALHA", "mapSub": "CONFIGURE SEU SHOW E CONHEÇA A HORDA", "sectionStage": "🗺️ Fase Atual", "btnPrevStage": "Fase Anterior",
                 "btnNextStage": "Próxima Fase", "sectionArena": "🏟️ Arena do Show", "badgeRandom": "🎲 Sorteada", "sectionHero": "🎸 Guitarrista", "btnPrevHero": "Guitarrista Anterior",
                 "btnNextHero": "Próximo Guitarrista", "heroPassiveTag": "PASSIVA:", "btnHeroLevelUp": "⬆️ SUBIR NÍVEL", "sectionHorde": "🧟 Horda Inimiga", "hordeCountTag": "5 Sorteados",
@@ -165,7 +167,7 @@ class I18n {
                 "dockCampaign": "CAMPAIGN", "dockShop": "Shop", "dockTalents": "Talents", "dockPvp": "PvP", "dockMissions": "Missions", "dockStudio": "Studio", "btnShop": "GUITARIST SHOP",
                 "shopTitle": "🛒 GUITARIST SHOP", "shopSub": "RECRUIT ROCK LEGENDS TO CRUSH THE ZOMBIE HORDE!", "shopEquipped": "EQUIPPED", "shopEquip": "EQUIP", "shopBuy": "BUY",
                 "btnTalents": "TALENT TREE", "btnMissions": "MISSIONS & BOUNTY HUNT", "btnStudio": "MUSIC & RHYTHM STUDIO", "btnSettings": "SETTINGS", "btnPvP": "⚔️ ONLINE PVP DUEL",
-                "menuFooter": "Guitar vs Zombies v2.1.0 • Developed by 281Games", "mapBack": "⬅️ Back", "mapTitle": "BATTLE PREPARATION",
+                "menuFooter": "Guitar vs Zombies v2.2.0 • Developed by 281Games", "mapBack": "⬅️ Back", "mapTitle": "BATTLE PREPARATION",
                 "mapSub": "CONFIGURE YOUR SHOW & SCOUT THE HORDE", "sectionStage": "🗺️ Current Stage", "btnPrevStage": "Previous Stage", "btnNextStage": "Next Stage",
                 "sectionArena": "🏟️ Show Arena", "badgeRandom": "🎲 Randomized", "sectionHero": "🎸 Guitarist", "btnPrevHero": "Previous Guitarist", "btnNextHero": "Next Guitarist",
                 "heroPassiveTag": "PASSIVE:", "btnHeroLevelUp": "⬆️ LEVEL UP", "sectionHorde": "🧟 Enemy Horde", "hordeCountTag": "5 Selected", "sectionSkills": "⚡ Lane Skills",
@@ -304,7 +306,7 @@ class I18n {
                 "btnShop": "TIENDA DE GUITARRISTAS", "shopTitle": "🛒 TIENDA DE GUITARRISTAS", "shopSub": "¡CONTRATA A LAS MAYORES LEYENDAS DEL ROCK PARA ANIQUILAR LA HORDA!",
                 "shopEquipped": "EQUIPADO", "shopEquip": "EQUIPAR", "shopBuy": "COMPRAR", "btnTalents": "ÁRBOL DE TALENTOS", "btnMissions": "MISIONES & CACERÍA DE ZOMBIS",
                 "btnStudio": "ESTUDIO DE MÚSICA & RITMO", "btnSettings": "CONFIGURACIÓN", "btnPvP": "⚔️ DUELO ONLINE PVP",
-                "menuFooter": "Guitar vs Zombies v2.1.0 • Desarrollado por 281Games", "mapBack": "⬅️ Volver", "mapTitle": "PREPARACIÓN DE LA BATALLA",
+                "menuFooter": "Guitar vs Zombies v2.2.0 • Desarrollado por 281Games", "mapBack": "⬅️ Volver", "mapTitle": "PREPARACIÓN DE LA BATALLA",
                 "mapSub": "CONFIGURA TU CONCIERTO Y CONOCE LA HORDA", "sectionStage": "🗺️ Fase Actual", "btnPrevStage": "Fase Anterior", "btnNextStage": "Próxima Fase",
                 "sectionArena": "🏟️ Arena del Concierto", "badgeRandom": "🎲 Al Azar", "sectionHero": "🎸 Guitarrista", "btnPrevHero": "Guitarrista Anterior",
                 "btnNextHero": "Próximo Guitarrista", "heroPassiveTag": "PASIVA:", "btnHeroLevelUp": "⬆️ SUBIR NIVEL", "sectionHorde": "🧟 Horda Enemiga",
@@ -458,7 +460,7 @@ class I18n {
                 "btnShop": "BOUTIQUE DES GUITARISTES", "shopTitle": "🛒 BOUTIQUE DES GUITARISTES", "shopSub": "ENGAGEZ LES PLUS GRANDES LÉGENDES DU ROCK POUR ÉCRASER LA HORDE !",
                 "shopEquipped": "ÉQUIPÉ", "shopEquip": "ÉQUIPER", "shopBuy": "ACHETER", "btnTalents": "ARBRE DE TALENTS", "btnMissions": "MISSIONS & CHASSE AUX ZOMBIES",
                 "btnStudio": "STUDIO DE MUSIQUE & RYTHME", "btnSettings": "PARAMÈTRES", "btnPvP": "⚔️ DUEL EN LIGNE PVP",
-                "menuFooter": "Guitar vs Zombies v2.1.0 • Développé par 281Games", "mapBack": "⬅️ Retour", "mapTitle": "PRÉPARATION DU COMBAT",
+                "menuFooter": "Guitar vs Zombies v2.2.0 • Développé par 281Games", "mapBack": "⬅️ Retour", "mapTitle": "PRÉPARATION DU COMBAT",
                 "mapSub": "CONFIGUREZ VOTRE CONCERT ET DÉCOUVREZ LA HORDE", "sectionStage": "🗺️ Étape Actuelle", "btnPrevStage": "Étape Précédente", "btnNextStage": "Étape Suivante",
                 "sectionArena": "🏟️ Arène du Concert", "badgeRandom": "🎲 Aléatoire", "sectionHero": "🎸 Guitariste", "btnPrevHero": "Guitariste Précédent",
                 "btnNextHero": "Guitariste Suivant", "heroPassiveTag": "PASSIF :", "btnHeroLevelUp": "⬆️ AMÉLIORER NIVEAU", "sectionHorde": "🧟 Horde Ennemie",
@@ -606,29 +608,64 @@ class I18n {
         };
     }
 
+    detectDeviceLanguage(navObj) {
+        const nav = navObj !== undefined ? navObj : (typeof navigator !== 'undefined' ? navigator : null);
+        this.deviceLangMatched = false;
+        try {
+            if (nav) {
+                const list = [];
+                if (Array.isArray(nav.languages)) list.push(...nav.languages);
+                if (nav.language) list.push(nav.language);
+                if (nav.userLanguage) list.push(nav.userLanguage);
+                for (let i = 0; i < list.length; i++) {
+                    const code = String(list[i] || '').toLowerCase().trim();
+                    if (!code) continue;
+                    if (code.startsWith('pt')) { this.deviceLangMatched = true; return 'pt'; }
+                    if (code.startsWith('es')) { this.deviceLangMatched = true; return 'es'; }
+                    if (code.startsWith('fr')) { this.deviceLangMatched = true; return 'fr'; }
+                    if (code.startsWith('en')) { this.deviceLangMatched = true; return 'en'; }
+                }
+            }
+        } catch (e) {}
+        return 'en';
+    }
+
     detectInitialLanguage() {
         try {
             if (typeof localStorage !== 'undefined') {
                 const saved = localStorage.getItem('gvs_language');
-                if (saved === 'pt' || saved === 'en' || saved === 'es' || saved === 'fr') return saved;
+                if (saved === 'pt' || saved === 'en' || saved === 'es' || saved === 'fr') {
+                    this.hasSavedLanguage = true;
+                    return saved;
+                }
             }
-            if (typeof navigator !== 'undefined' && navigator.language) {
-                const browserLang = navigator.language.toLowerCase();
-                if (browserLang.startsWith('pt')) return 'pt';
-                if (browserLang.startsWith('es')) return 'es';
-                if (browserLang.startsWith('fr')) return 'fr';
-                if (browserLang.startsWith('en')) return 'en';
+        } catch (e) {}
+        this.hasSavedLanguage = false;
+        return this.detectDeviceLanguage();
+    }
+
+    hasConfirmedLanguage() {
+        try {
+            if (typeof localStorage !== 'undefined') {
+                const saved = localStorage.getItem('gvs_language');
+                return localStorage.getItem('gvs_lang_selected_v1') === '1' || saved === 'pt' || saved === 'en' || saved === 'es' || saved === 'fr';
             }
-        } catch(e) {}
-        return 'pt';
+        } catch (e) {}
+        return Boolean(this.hasSavedLanguage);
+    }
+
+    needsLanguageOnboarding() {
+        return !this.hasConfirmedLanguage();
     }
 
     setLanguage(lang) {
         if (!this.translations[lang]) return;
         this.currentLang = lang;
+        this.hasSavedLanguage = true;
         try {
             if (typeof localStorage !== 'undefined') {
                 localStorage.setItem('gvs_language', lang);
+                localStorage.setItem('gvs_lang_selected_v1', '1');
             }
         } catch(e) {}
 
@@ -692,6 +729,7 @@ class I18n {
                 if (typeof window.songEditor.drawTimeline === 'function') window.songEditor.drawTimeline();
             }
             if (window.specialSystem && typeof window.specialSystem.updateUI === 'function') window.specialSystem.updateUI();
+            if (window.dailyLogin && typeof window.dailyLogin.renderModal === 'function') window.dailyLogin.renderModal();
             if (window.countdownSystem && window.countdownSystem.isActive) window.countdownSystem.updateSecondUI(window.countdownSystem.currentSecond);
         } catch(e) {}
     }
@@ -756,6 +794,66 @@ class I18n {
                 btn.classList.toggle('active', match[1] === this.currentLang);
             }
         });
+    }
+
+    previewLanguage(lang) {
+        if (!this.translations[lang]) return;
+        this.currentLang = lang;
+        this.updateDOM();
+        this.updateButtonsUI();
+        this.syncOnboardingSelection();
+        this.notifyListeners();
+    }
+
+    syncOnboardingSelection() {
+        if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        const detectedLang = this.detectDeviceLanguage();
+        document.querySelectorAll('.lang-onboard-card').forEach(card => {
+            const lang = card.getAttribute('data-lang');
+            if (card.classList && typeof card.classList.toggle === 'function') {
+                card.classList.toggle('active', lang === this.currentLang);
+                card.classList.toggle('detected', Boolean(this.deviceLangMatched && lang === detectedLang));
+            }
+        });
+    }
+
+    confirmInitialLanguage(lang) {
+        this.setLanguage(lang || this.currentLang);
+        if (typeof document !== 'undefined') {
+            const modal = document.getElementById('lang-onboarding-modal');
+            if (modal && modal.classList) modal.classList.remove('open');
+        }
+        if (typeof window !== 'undefined') {
+            if (window.soundEngine) {
+                if (typeof window.soundEngine.resume === 'function') window.soundEngine.resume();
+                if (typeof window.soundEngine.resumeMenuBgm === 'function') window.soundEngine.resumeMenuBgm();
+            }
+            if (window.dailyLogin && typeof window.dailyLogin.checkAutoOpen === 'function') {
+                window.dailyLogin.checkAutoOpen(true);
+            }
+        }
+    }
+
+    initLanguageOnboardingUI() {
+        if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+        const modal = document.getElementById('lang-onboarding-modal');
+        if (!modal) return;
+        if (!this._onboardingBound && typeof document.querySelectorAll === 'function') {
+            this._onboardingBound = true;
+            document.querySelectorAll('.lang-onboard-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const lang = card.getAttribute('data-lang');
+                    if (lang) this.previewLanguage(lang);
+                });
+            });
+            const confirmBtn = document.getElementById('lang-onboarding-confirm-btn');
+            if (confirmBtn) confirmBtn.addEventListener('click', () => this.confirmInitialLanguage(this.currentLang));
+        }
+        this.syncOnboardingSelection();
+        if (this.needsLanguageOnboarding()) {
+            this.updateDOM();
+            modal.classList.add('open');
+        }
     }
 
     t(key, fallback = '', params = {}) {

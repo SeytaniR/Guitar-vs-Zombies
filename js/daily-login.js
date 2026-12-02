@@ -17,7 +17,7 @@
             this.rewards = DAILY_REWARDS.slice();
             this.artPaths = DAILY_ART.slice();
             this.state = this.loadState(initialDate);
-            this.sessionPrompted = false;
+            this.promptedDayKey = null;
             this.bound = false;
         }
 
@@ -145,18 +145,33 @@
             return { claimed: true, dayIndex, amount };
         }
 
+        checkAutoOpen(immediate = false) {
+            const { todayKey } = this.syncCalendar();
+            if (!this.canClaimToday()) return false;
+            if (typeof window !== 'undefined' && window.i18n && typeof window.i18n.needsLanguageOnboarding === 'function' && window.i18n.needsLanguageOnboarding()) {
+                return false;
+            }
+            if (this.promptedDayKey === todayKey) return false;
+            const onMenu = (typeof window === 'undefined' || !window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu');
+            if (!onMenu) return false;
+            this.promptedDayKey = todayKey;
+            if (immediate) {
+                this.openModal();
+            } else {
+                setTimeout(() => {
+                    if (this.canClaimToday() && (typeof window === 'undefined' || !window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu')) {
+                        this.openModal();
+                    }
+                }, 350);
+            }
+            return true;
+        }
+
         init() {
             this.syncCalendar();
             this.bindUI();
             this.updateBadge();
-            if (!this.sessionPrompted && this.canClaimToday() && typeof window !== 'undefined' && (!window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu')) {
-                this.sessionPrompted = true;
-                setTimeout(() => {
-                    if (this.canClaimToday() && (!window.game || window.game.currentScreen === 'menu' || window.game.currentScreen === 'main-menu')) {
-                        this.openModal();
-                    }
-                }, 550);
-            }
+            this.checkAutoOpen(false);
         }
 
         bindUI() {

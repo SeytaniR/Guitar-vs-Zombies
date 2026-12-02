@@ -537,7 +537,7 @@ assert(cssContent.includes('.selected-arena-showcase'), 'CSS includes styling fo
 ['base.css', 'menu.css', 'map-select.css', 'skills.css', 'talents.css', 'song-studio.css', 'editor.css', 'results.css', 'pvp.css'].forEach(f => assert(htmlContent.includes(`${f}?v=65`), `index.html links ${f} with v=65`)); ['battle.css', 'missions.css'].forEach(f => assert(htmlContent.includes(`${f}?v=71`), `index.html links ${f} with v=71`));
 ['missions.js', 'i18n-modes.js', 'i18n.js', 'song-editor.js'].forEach(f => assert(htmlContent.includes(`js/${f}?v=`), `index.html links ${f} with cache buster`));
 ['i18n-content.js', 'drone-catalog.js'].forEach(f => assert(htmlContent.includes(`${f}?v=67`), `index.html links ${f} with v=67`)); ['special-system.js', 'pvp-system.js'].forEach(f => assert(htmlContent.includes(`${f}?v=69`), `index.html links ${f} with v=69`)); ['official-songs.js', 'song-db.js', 'song-editor.js'].forEach(f => assert(htmlContent.includes(`${f}?v=70`), `index.html links ${f} with v=70`)); ['perf-utils.js', 'audio.js', 'i18n.js', 'i18n-modes.js', 'spritesheet.js', 'combat-fx.js', 'zombie-entity.js', 'guitarist-pool.js', 'drone-system.js', 'talents.js', 'skills.js', 'combat.js', 'rhythm.js', 'drone-missions.js', 'missions.js', 'main.js'].forEach(f => assert(htmlContent.includes(`${f}?v=71`), `index.html links ${f} with v=71`));
-assert(htmlContent.includes('v2.1.0') && htmlContent.includes('281Games'), 'index.html footer specifies v2.1.0 and credits 281Games');
+assert(htmlContent.includes('v2.2.0') && htmlContent.includes('281Games'), 'index.html footer specifies v2.2.0 and credits 281Games');
 ['player-profile.js', 'daily-login.js'].forEach(f => assert(htmlContent.includes(`${f}?v=72`), `index.html links ${f} with v=72`));
 
 // Pre-Battle Minimalist Redesign Checks (v1.7.4)
@@ -1157,6 +1157,41 @@ const mockDB = new SongDB(); mockDB.getSong = async (id) => mockStore.get(id); m
     global.Audio = prevAudioCtor;
     const htmlAudioCheck = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
     ['vol-sfx-slider', 'vol-battle-music-slider', 'vol-menu-music-slider'].forEach(id => assert(htmlAudioCheck.includes(`id="${id}"`), `index.html contains slider #${id}`));
+
+    // 41. Testing First-Launch Language Onboarding (Device Detection + EN Fallback) & Daily Auto-Open
+    console.log('\n41. Testing First-Launch Language Onboarding & Daily Auto-Open...');
+    mockLocalStorage = {};
+    const freshI18n = new I18n();
+    assert(freshI18n.detectDeviceLanguage({ language: 'pt-BR' }) === 'pt' && freshI18n.deviceLangMatched === true, 'Detects device language pt-BR -> pt');
+    assert(freshI18n.detectDeviceLanguage({ language: 'es-MX' }) === 'es' && freshI18n.deviceLangMatched === true, 'Detects device language es-MX -> es');
+    assert(freshI18n.detectDeviceLanguage({ language: 'fr-CA' }) === 'fr' && freshI18n.deviceLangMatched === true, 'Detects device language fr-CA -> fr');
+    assert(freshI18n.detectDeviceLanguage({ language: 'en-GB' }) === 'en' && freshI18n.deviceLangMatched === true, 'Detects device language en-GB -> en');
+    assert(freshI18n.detectDeviceLanguage({ languages: ['ja-JP', 'ko-KR'], language: 'ja-JP' }) === 'en' && freshI18n.deviceLangMatched === false, 'Unsupported device language defaults cleanly to English fallback');
+    assert(freshI18n.needsLanguageOnboarding() === true, 'Clean install requires first-launch language onboarding');
+    const prevWinI18n = window.i18n, prevWinGame = window.game;
+    window.i18n = freshI18n;
+    window.game = { currentScreen: 'menu' };
+    const dailyGate = new DailyLoginSystem();
+    assert(dailyGate.checkAutoOpen(true) === false, 'Daily Login modal waits until first-launch language confirmation completes');
+    window.dailyLogin = dailyGate;
+    freshI18n.previewLanguage('fr');
+    assert(freshI18n.currentLang === 'fr' && freshI18n.needsLanguageOnboarding() === true, 'previewLanguage updates UI temporarily without skipping onboarding');
+    let dailyModalOpenedOnConfirm = false;
+    const origOpenDaily = dailyGate.openModal.bind(dailyGate);
+    dailyGate.openModal = () => { dailyModalOpenedOnConfirm = true; origOpenDaily(); };
+    freshI18n.confirmInitialLanguage('es');
+    assert(!freshI18n.needsLanguageOnboarding() && localStorage.getItem('gvs_language') === 'es' && localStorage.getItem('gvs_lang_selected_v1') === '1', 'confirmInitialLanguage persists selection and completes onboarding');
+    assert(dailyModalOpenedOnConfirm === true, '7-Day Daily Login modal auto-opens on Main Menu right after language confirmation when check-in is available');
+    assert(dailyGate.checkAutoOpen(true) === false, 'Daily Login does not spam re-opening within the same day');
+    dailyGate.claimToday();
+    assert(dailyGate.checkAutoOpen(true) === false, 'Daily Login stays closed once today reward is claimed');
+    window.i18n = prevWinI18n; window.game = prevWinGame; window.dailyLogin = undefined;
+    assert(htmlAudioCheck.includes('id="lang-onboarding-modal"') && htmlAudioCheck.includes('id="lang-onboarding-confirm-btn"'), 'index.html defines #lang-onboarding-modal UI');
+    ['pt', 'en', 'es', 'fr'].forEach(lang => {
+        ['langModalTitle', 'langModalSub', 'langModalDetected', 'langModalContinue'].forEach(k => {
+            assert(Boolean(modesPack[lang] && modesPack[lang][k]), `i18n-modes has onboarding key ${k} in ${lang}`);
+        });
+    });
 
     // 36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions
     console.log('\n36. Testing Fresh Player Reset, 5,000 Starting Gold & Zero AI Mentions...');
