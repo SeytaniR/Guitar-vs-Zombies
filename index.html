@@ -32,48 +32,50 @@
     <div id="game-container">
         <!-- SCREEN 1: MAIN MENU -->
         <div id="screen-main-menu" class="game-screen active">
-            <div class="menu-top-bar">
-                <div class="menu-hud-stats">
-                    <div class="menu-stat-badge gold-badge" title="Ouro Coletado" data-i18n-title="menuGoldTitle">
-                        <span class="stat-icon">🪙</span>
-                        <span id="menu-gold-count" class="stat-val">0</span>
+            <header class="menu-header-stack">
+                <div class="menu-top-bar">
+                    <div class="menu-hud-stats">
+                        <div class="menu-stat-badge gold-badge" title="Ouro Coletado" data-i18n-title="menuGoldTitle">
+                            <span class="stat-icon">🪙</span>
+                            <span id="menu-gold-count" class="stat-val">0</span>
+                        </div>
+                        <div class="menu-stat-badge xp-badge" title="Inventário de XP" data-i18n-title="menuXpTitle">
+                            <span class="stat-icon">✨</span>
+                            <span id="menu-xp-count" class="stat-val">0</span>
+                        </div>
+                        <div class="menu-stat-badge score-badge" title="Maior Pontuação" data-i18n-title="menuScoreTitle">
+                            <span class="stat-icon">🏆</span>
+                            <span id="menu-highscore-val" class="stat-val">0</span>
+                        </div>
+                        <div class="menu-stat-badge kills-badge" title="Zumbis Destruídos" data-i18n-title="menuKillsTitle">
+                            <span class="stat-icon">💀</span>
+                            <span id="menu-total-kills" class="stat-val">0</span>
+                        </div>
                     </div>
-                    <div class="menu-stat-badge xp-badge" title="Inventário de XP" data-i18n-title="menuXpTitle">
-                        <span class="stat-icon">✨</span>
-                        <span id="menu-xp-count" class="stat-val">0</span>
-                    </div>
-                    <div class="menu-stat-badge score-badge" title="Maior Pontuação" data-i18n-title="menuScoreTitle">
-                        <span class="stat-icon">🏆</span>
-                        <span id="menu-highscore-val" class="stat-val">0</span>
-                    </div>
-                    <div class="menu-stat-badge kills-badge" title="Zumbis Destruídos" data-i18n-title="menuKillsTitle">
-                        <span class="stat-icon">💀</span>
-                        <span id="menu-total-kills" class="stat-val">0</span>
-                    </div>
+                    <button id="menu-btn-settings" class="menu-tool-btn menu-settings-icon-btn btn-settings" title="Configurações" data-i18n-title="btnSettings">
+                        <img src="assets/ui/icon_settings.svg" alt="Configurações" class="tool-btn-icon">
+                    </button>
                 </div>
-                <button id="menu-btn-settings" class="menu-tool-btn menu-settings-icon-btn btn-settings" title="Configurações" data-i18n-title="btnSettings">
-                    <img src="assets/ui/icon_settings.svg" alt="Configurações" class="tool-btn-icon">
-                </button>
-            </div>
 
-            <div class="menu-online-row">
-                <div class="player-tag-card">
-                    <div class="player-avatar-wrap">
-                        <img id="menu-online-avatar" src="assets/covers/default_cover.jpg" alt="Avatar" class="player-avatar-img">
-                        <span class="online-dot" title="Online"></span>
+                <div class="menu-online-row">
+                    <div class="player-tag-card">
+                        <div class="player-avatar-wrap">
+                            <img id="menu-online-avatar" src="assets/covers/default_cover.jpg" alt="Avatar" class="player-avatar-img">
+                            <span class="online-dot" title="Online"></span>
+                        </div>
+                        <div class="player-nick-wrap">
+                            <input type="text" id="menu-player-nick-input" maxlength="16" autocomplete="off" data-i18n-placeholder="nickPlaceholder" placeholder="Seu Nick de Rockstar...">
+                            <button id="menu-player-nick-save-btn" type="button" class="player-nick-save-btn" title="Salvar">✓</button>
+                        </div>
+                        <span id="menu-online-rank" class="online-rank-pill">🥉 0</span>
                     </div>
-                    <div class="player-nick-wrap">
-                        <input type="text" id="menu-player-nick-input" maxlength="16" autocomplete="off" data-i18n-placeholder="nickPlaceholder" placeholder="Seu Nick de Rockstar...">
-                        <button id="menu-player-nick-save-btn" type="button" class="player-nick-save-btn" title="Salvar">✓</button>
-                    </div>
-                    <span id="menu-online-rank" class="online-rank-pill">🥉 0</span>
+                    <button id="menu-btn-daily-login" type="button" class="btn-daily-login">
+                        <img src="assets/events/daily_gold_jackpot.jpg" alt="7 Dias" class="daily-btn-thumb">
+                        <span class="daily-btn-text" data-i18n="dailyEventBtn">7 DIAS</span>
+                        <span id="daily-login-badge" class="daily-login-badge" style="display:none;">!</span>
+                    </button>
                 </div>
-                <button id="menu-btn-daily-login" type="button" class="btn-daily-login">
-                    <img src="assets/events/daily_gold_jackpot.jpg" alt="7 Dias" class="daily-btn-thumb">
-                    <span class="daily-btn-text" data-i18n="dailyEventBtn">7 DIAS</span>
-                    <span id="daily-login-badge" class="daily-login-badge" style="display:none;">!</span>
-                </button>
-            </div>
+            </header>
 
             <div class="menu-hero-showcase">
                 <div class="menu-logo-wrap">

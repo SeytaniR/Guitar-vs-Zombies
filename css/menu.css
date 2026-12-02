@@ -21,14 +21,22 @@
     z-index: 10;
 }
 
+.menu-header-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
 .menu-top-bar {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     gap: 6px;
     flex-wrap: nowrap;
     overflow: hidden;
@@ -668,7 +676,8 @@
     gap: 6px;
     flex-wrap: nowrap;
     width: 100%;
-    margin: 6px 0 2px;
+    margin: 0;
+    overflow: visible;
 }
 
 .player-tag-card {
